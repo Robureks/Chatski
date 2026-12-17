@@ -6,6 +6,9 @@ const path = require("path");
 const fs = require("fs");
 const crypto = require("crypto");
 const { Server } = require("socket.io");
+const { openStore } = require("./db");
+const mountAdmin = require("./admin");
+const mountLegal = require("./legal");
 
 // <helpers>
 const PORT = Number(process.env.PORT) || 3000;
@@ -88,6 +91,61 @@ function sanitizeClientId(value) {
   return typeof value === "string" && /^[A-Za-z0-9_-]{10,100}$/.test(value) ? value : null;
 }
 
+// ---------- adres IP klienta ----------
+// Za proxy (Render, Cloudflare, nginx) ustaw TRUST_PROXY=1: wtedy bierzemy ostatni wpis
+// z X-Forwarded-For (tak samo jak Express przy "trust proxy" = 1).
+function normalizeIp(ip) {
+  return String(ip || "").replace(/^::ffff:/, "");
+}
+
+function clientIpFrom(headers, fallback) {
+  let ip = fallback;
+  if (process.env.TRUST_PROXY === "1") {
+    const xff = headers["x-forwarded-for"];
+    if (typeof xff === "string" && xff) {
+      const parts = xff.split(",").map(s => s.trim()).filter(Boolean);
+      if (parts.length) ip = parts[parts.length - 1];
+    }
+  }
+  return normalizeIp(ip);
+}
+
+// ---------- dozwolone originy (CORS) ----------
+// Domyślnie: własny adres serwera (PUBLIC_URL), aplikacja Capacitor oraz to, co wpiszesz
+// w ALLOWED_ORIGINS (po przecinku). Żądanie z tego samego hosta zawsze przechodzi.
+function buildAllowedOrigins() {
+  const set = new Set(["capacitor://localhost", "https://localhost", "http://localhost"]);
+
+  try {
+    const own = new URL(PUBLIC_URL);
+    set.add(own.origin);
+    if (own.hostname === "localhost") {
+      set.add(`${own.protocol}//127.0.0.1${own.port ? ":" + own.port : ""}`);
+    }
+  } catch {
+    // zły PUBLIC_URL: zostają pozostałe originy
+  }
+
+  for (const item of (process.env.ALLOWED_ORIGINS || "").split(",")) {
+    const origin = item.trim().replace(/\/$/, "");
+    if (origin) set.add(origin);
+  }
+
+  return set;
+}
+
+const allowedOrigins = buildAllowedOrigins();
+
+function originAllowed(origin, host) {
+  if (!origin) return true; // brak nagłówka: klient spoza przeglądarki albo to samo origin
+  if (allowedOrigins.has(origin)) return true;
+  try {
+    return Boolean(host) && new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
 function toBuffer(value) {
   if (Buffer.isBuffer(value)) return value;
   if (value instanceof ArrayBuffer) return Buffer.from(value);
@@ -106,7 +164,14 @@ if (process.env.TRUST_PROXY === "1") {
 }
 
 const io = new Server(server, {
-  cors: { origin: "*", methods: ["GET", "POST"] },
+  cors: {
+    origin: (origin, callback) => callback(null, originAllowed(origin, null)),
+    methods: ["GET", "POST"]
+  },
+  // CORS sam nie blokuje WebSocketów, więc origin sprawdzamy też tutaj.
+  allowRequest: (req, callback) => {
+    callback(null, originAllowed(req.headers.origin, req.headers.host));
+  },
   maxHttpBufferSize: 6 * 1024 * 1024
 });
 
@@ -116,10 +181,10 @@ const io = new Server(server, {
 
 const publicDir = __dirname;
 const uploadsDir = path.join(__dirname, "uploads");
-const dataDir = path.join(__dirname, "data");
+// DATA_DIR: katalog bazy danych. Na Renderze wskaż trwały dysk (np. /var/data).
+const dataDir = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(__dirname, "data");
 
 fs.mkdirSync(uploadsDir, { recursive: true });
-fs.mkdirSync(dataDir, { recursive: true });
 
 if (!fs.existsSync(path.join(publicDir, "index.html"))) {
   console.warn(
@@ -128,57 +193,28 @@ if (!fs.existsSync(path.join(publicDir, "index.html"))) {
   );
 }
 
-const blocksFile = path.join(dataDir, "blocks.json");
-const reportsFile = path.join(dataDir, "reports.jsonl");
-
 // ==============================================
-// BLOKADY I ZGŁOSZENIA
+// BAZA DANYCH: BLOKADY, ZGŁOSZENIA, BANY
 // ==============================================
 
-const blocks = new Map(); // clientId -> Set(clientId)
-const MAX_BLOCKS_PER_USER = 500;
+const store = openStore(dataDir);
+store.migrateLegacy([dataDir, path.join(__dirname, "data")]);
 
-try {
-  const raw = JSON.parse(fs.readFileSync(blocksFile, "utf8"));
-  for (const [id, list] of Object.entries(raw)) {
-    blocks.set(id, new Set(list));
+const REPORT_RETENTION_DAYS = Number(process.env.REPORT_RETENTION_DAYS) || 90;
+const BLOCK_RETENTION_DAYS = Number(process.env.BLOCK_RETENTION_DAYS) || 365;
+
+function purgeOldData() {
+  try {
+    store.purge({ reportDays: REPORT_RETENTION_DAYS, blockDays: BLOCK_RETENTION_DAYS });
+  } catch (error) {
+    console.error("BŁĄD CZYSZCZENIA BAZY:", error);
   }
-} catch {
-  // brak pliku = brak blokad
 }
 
-let saveBlocksTimer = null;
+purgeOldData();
+setInterval(purgeOldData, 6 * 60 * 60 * 1000).unref();
 
-function saveBlocks() {
-  clearTimeout(saveBlocksTimer);
-  saveBlocksTimer = setTimeout(() => {
-    const obj = {};
-    for (const [id, set] of blocks) obj[id] = [...set];
-    fs.writeFile(blocksFile, JSON.stringify(obj), error => {
-      if (error) console.error("BŁĄD ZAPISU BLOKAD:", error);
-    });
-  }, 1000);
-}
-
-function addBlock(blockerId, blockedId) {
-  if (!blockerId || !blockedId || blockerId === blockedId) return;
-  let set = blocks.get(blockerId);
-  if (!set) {
-    set = new Set();
-    blocks.set(blockerId, set);
-  }
-  if (set.size >= MAX_BLOCKS_PER_USER) return;
-  set.add(blockedId);
-  saveBlocks();
-}
-
-function isBlocked(aId, bId) {
-  if (!aId || !bId) return false;
-  return Boolean(
-    (blocks.get(aId) && blocks.get(aId).has(bId)) ||
-    (blocks.get(bId) && blocks.get(bId).has(aId))
-  );
-}
+const isBlocked = (aId, bId) => store.isBlocked(aId, bId);
 
 const REPORT_REASONS = new Set([
   "obrazliwe_zachowanie",
@@ -225,29 +261,56 @@ setInterval(() => {
 
 // Pliki żyją 24 h. Rozmowy są ulotne, a dysk nie jest z gumy.
 const UPLOAD_TTL_MS = 24 * 60 * 60 * 1000;
+const MAX_UPLOADS_BYTES = (Number(process.env.MAX_UPLOADS_MB) || 500) * 1024 * 1024;
 
-function cleanupUploads() {
-  fs.readdir(uploadsDir, (error, files) => {
-    if (error) return;
+let uploadsBytes = 0; // przybliżony rozmiar katalogu uploads, liczony przy sprzątaniu
+
+async function cleanupUploads() {
+  try {
+    const files = await fs.promises.readdir(uploadsDir);
     const cutoff = Date.now() - UPLOAD_TTL_MS;
+    let total = 0;
+
     for (const file of files) {
       const filePath = path.join(uploadsDir, file);
-      fs.stat(filePath, (statError, stat) => {
-        if (!statError && stat.isFile() && stat.mtimeMs < cutoff) {
-          fs.unlink(filePath, () => {});
+      try {
+        const stat = await fs.promises.stat(filePath);
+        if (!stat.isFile()) continue;
+        if (stat.mtimeMs < cutoff) {
+          await fs.promises.unlink(filePath);
+        } else {
+          total += stat.size;
         }
-      });
+      } catch {
+        // plik zniknął w trakcie: pomijamy
+      }
     }
-  });
+
+    uploadsBytes = total;
+  } catch {
+    // brak katalogu: nic do sprzątania
+  }
 }
 
 cleanupUploads();
 setInterval(cleanupUploads, 60 * 60 * 1000).unref();
 
-// CORS dla zwykłej trasy HTTP (opcja cors w Socket.IO jej nie obejmuje).
-// Potrzebne tylko, gdy aplikacja działa na innym origin niż serwer.
+// Czy ten adres IP ma aktywnego bana?
+function ipIsBanned(ip) {
+  return Boolean(store.activeBan(null, store.hashIp(normalizeIp(ip))));
+}
+
+// CORS dla trasy uploadu: tylko dozwolone originy. Zapytanie z obcego originu jest
+// odrzucane po stronie serwera, a nie tylko "ukrywane" przed przeglądarką.
 app.use("/upload-image", (req, res, next) => {
-  res.setHeader("Access-Control-Allow-Origin", "*");
+  const origin = req.headers.origin;
+
+  if (origin) {
+    if (!originAllowed(origin, req.headers.host)) return res.sendStatus(403);
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+  }
+
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   if (req.method === "OPTIONS") return res.sendStatus(204);
@@ -264,6 +327,7 @@ app.use("/uploads", express.static(uploadsDir, {
 app.post(
   "/upload-image",
   (req, res, next) => {
+    if (ipIsBanned(req.ip)) return res.sendStatus(403);
     if (!uploadAllowed(req.ip)) {
       return res.status(429).json({ error: "Zbyt wiele przesłań. Spróbuj za chwilę." });
     }
@@ -281,10 +345,17 @@ app.post(
       return res.status(415).json({ error: "Nieobsługiwany format obrazu." });
     }
 
+    if (uploadsBytes + req.body.length > MAX_UPLOADS_BYTES) {
+      return res.status(503).json({ error: "Serwer chwilowo nie przyjmuje obrazów." });
+    }
+
     const filename = crypto.randomBytes(16).toString("hex") + "." + extension;
+
+    uploadsBytes += req.body.length;
 
     fs.writeFile(path.join(uploadsDir, filename), req.body, error => {
       if (error) {
+        uploadsBytes = Math.max(0, uploadsBytes - req.body.length);
         console.error("BŁĄD ZAPISU OBRAZU:", error);
         return res.status(500).json({ error: "Nie udało się zapisać obrazu." });
       }
@@ -294,9 +365,18 @@ app.post(
   }
 );
 
-// server.js leży w public/, więc bez tej blokady kod serwera i dane (zgłoszenia, blokady)
+// Panel moderatora (/admin) i strony prawne (/regulamin, /prywatnosc).
+mountAdmin(app, {
+  store,
+  getClientIp: req => normalizeIp(req.ip),
+  onBan: () => kickBannedSockets()
+});
+mountLegal(app);
+
+// server.js leży w public/, więc bez tej blokady kod serwera i dane (baza, zgłoszenia, blokady)
 // byłyby do pobrania przez HTTP.
-const PRIVATE_FILE_RE = /^\/(server\.js|kolory-server\.js|bot\.js|colors\.json|data(\/|$))/i;
+const PRIVATE_FILE_RE =
+  /^\/(server\.js|db\.js|admin\.js|legal\.js|kolory-server\.js|bot\.js|colors\.json|data(\/|$)|[^/]*\.db(-wal|-shm)?$)/i;
 app.use((req, res, next) => {
   let p;
   try { p = decodeURIComponent(req.path); } catch { return res.sendStatus(400); }
@@ -509,15 +589,55 @@ function endChat(socket) {
   }
 }
 
+// Odcina od razu wszystkie aktualnie połączone sockety, które mają aktywnego bana.
+function kickBannedSockets() {
+  for (const s of io.sockets.sockets.values()) {
+    const ban = store.activeBan(s.data.clientId, s.data.ipHash);
+    if (ban) rejectBanned(s, ban);
+  }
+}
+
+function rejectBanned(socket, ban) {
+  socket.data.banned = true;
+  socket.emit("banned", {
+    reason: ban.reason || null,
+    until: ban.expires_at || null
+  });
+  setTimeout(() => {
+    socket.disconnect(true);
+    updateStats();
+  }, 150);
+}
+
 // ==============================================
 // SOCKET.IO
 // ==============================================
 
 io.on("connection", socket => {
   const auth = socket.handshake.auth || {};
+  const clientId = sanitizeClientId(auth.clientId);
+  const ipHash = store.hashIp(clientIpFrom(socket.handshake.headers, socket.handshake.address));
+
+  // Bez poprawnego identyfikatora nie da się egzekwować banów i blokad.
+  if (!clientId) {
+    socket.emit("bad-client");
+    socket.disconnect(true);
+    updateStats();
+    return;
+  }
+
+  const ban = store.activeBan(clientId, ipHash);
+
+  if (ban) {
+    socket.data = { clientId, ipHash, banned: true };
+    rejectBanned(socket, ban);
+    return;
+  }
 
   socket.data = {
-    clientId: sanitizeClientId(auth.clientId),
+    clientId,
+    ipHash,
+    adult: false,
     gender: null,
     seeking: "random",
     age: 25,
@@ -546,6 +666,11 @@ io.on("connection", socket => {
   socket.on("setProfile", data => {
     if (!data || typeof data !== "object") return;
 
+    // Pełnoletność: klient musi ją potwierdzić (adult: true), a podany wiek musi być >= 18.
+    // Wiek poniżej 18 nie jest już po cichu zaokrąglany do 18.
+    const declaredAge = number(data.age, NaN);
+    socket.data.adult = data.adult === true && Number.isFinite(declaredAge) && declaredAge >= 18;
+
     socket.data.gender = normalizeGender(data.gender);
     socket.data.seeking = normalizeSeeking(data.seeking);
     socket.data.age = Math.min(80, Math.max(18, number(data.age, 25)));
@@ -561,6 +686,12 @@ io.on("connection", socket => {
 
   socket.on("find", () => {
     if (!socket.data.limits.find()) return;
+
+    if (!socket.data.adult) {
+      socket.emit("age-required");
+      return;
+    }
+
     startSearching(socket);
   });
 
@@ -645,17 +776,17 @@ io.on("connection", socket => {
         ? data.reason
         : "inne";
 
-    const entry = {
-      ts: new Date().toISOString(),
-      reason,
-      reporter: socket.data.clientId,
-      reported: partner.data.clientId,
-      messages: roomLogs.get(socket.data.room) || []
-    };
-
-    fs.appendFile(reportsFile, JSON.stringify(entry) + "\n", error => {
-      if (error) console.error("BŁĄD ZAPISU ZGŁOSZENIA:", error);
-    });
+    try {
+      store.addReport({
+        reason,
+        reporter: socket.data.clientId,
+        reported: partner.data.clientId,
+        reportedIpHash: partner.data.ipHash,
+        messages: roomLogs.get(socket.data.room) || []
+      });
+    } catch (error) {
+      console.error("BŁĄD ZAPISU ZGŁOSZENIA:", error);
+    }
 
     console.log(`REPORT: ${socket.id} -> ${partner.id} | ${reason}`);
   });
@@ -666,7 +797,11 @@ io.on("connection", socket => {
     const partner = getPartner(socket);
     if (!partner) return;
 
-    addBlock(socket.data.clientId, partner.data.clientId);
+    try {
+      store.addBlock(socket.data.clientId, partner.data.clientId);
+    } catch (error) {
+      console.error("BŁĄD ZAPISU BLOKADY:", error);
+    }
   });
 
   socket.on("manual-disconnect", () => {
@@ -692,3 +827,13 @@ server.listen(PORT, "0.0.0.0", () => {
   console.log(`PUBLIC_URL: ${PUBLIC_URL}`);
   console.log("====================================");
 });
+function shutdown() {
+  io.close(() => {
+    store.close();
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(0), 5000).unref();
+}
+
+process.on("SIGTERM", shutdown);
+process.on("SIGINT", shutdown);

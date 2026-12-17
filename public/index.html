@@ -5673,6 +5673,20 @@ document.write(`<option value="${i}">${i} lat</option>`);
 
 </div>
 
+<style>
+.adult-check{display:flex;gap:10px;align-items:flex-start;margin:14px 2px 6px;font-size:13px;line-height:1.45;opacity:.9;cursor:pointer;text-align:left}
+.adult-check input{flex:0 0 auto;width:20px;height:20px;margin:1px 0 0;accent-color:#6366f1}
+.adult-check a{color:#818cf8;text-decoration:underline}
+#bannedOverlay{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:#0b1020;color:#e5e7eb;font:16px/1.5 system-ui,sans-serif}
+#bannedOverlay h2{margin:0 0 10px;font-size:22px}
+#bannedOverlay a{color:#a5b4fc}
+</style>
+
+<label class="adult-check" for="adultCheck">
+<input type="checkbox" id="adultCheck">
+<span>Mam ukończone 18 lat i akceptuję <a href="/regulamin" target="_blank" rel="noopener">Regulamin</a> oraz <a href="/prywatnosc" target="_blank" rel="noopener">Politykę prywatności</a>.</span>
+</label>
+
 <button id="findBtn" type="button" onclick="window.startSearching(event)">
 🔍 SZUKAJ ROZMÓWCY </button>
 
@@ -6681,6 +6695,33 @@ clientId
 }
 );
 
+window.chatSocket.on("age-required",function(){
+alert("Potwierdź, że masz ukończone 18 lat i akceptujesz regulamin.");
+try{localStorage.removeItem("chatskiAdultOk");}catch(e){}
+location.reload();
+});
+
+window.chatSocket.on("banned",function(info){
+try{window.chatSocket.close();}catch(e){}
+var box=document.createElement("div");
+box.id="bannedOverlay";
+var inner=document.createElement("div");
+var h=document.createElement("h2");
+h.textContent="Dostęp zablokowany";
+var p=document.createElement("p");
+p.textContent="Dostęp do Chatski został zablokowany z powodu naruszenia regulaminu."+
+(info&&info.until?" Blokada trwa do: "+new Date(info.until).toLocaleString("pl-PL")+".":"");
+var p2=document.createElement("p");
+p2.appendChild(document.createTextNode("Jeśli uważasz, że to pomyłka, napisz do nas. Dane kontaktowe znajdziesz w "));
+var a=document.createElement("a");
+a.href="/regulamin";a.target="_blank";a.rel="noopener";a.textContent="regulaminie";
+p2.appendChild(a);
+p2.appendChild(document.createTextNode("."));
+inner.appendChild(h);inner.appendChild(p);inner.appendChild(p2);
+box.appendChild(inner);
+document.body.appendChild(box);
+});
+
 window.chatSocket.on(
 "connect_error",
 function(error){
@@ -6846,6 +6887,17 @@ minAge.value="18";
 
 maxAge.value="35";
 
+(function(){
+var cb=document.getElementById("adultCheck");
+try{cb.checked=localStorage.getItem("chatskiAdultOk")==="1";}catch(e){}
+cb.addEventListener("change",function(){
+try{
+if(cb.checked){localStorage.setItem("chatskiAdultOk","1");}
+else{localStorage.removeItem("chatskiAdultOk");}
+}catch(e){}
+});
+})();
+
 window.startSearching=
 function(event){
 
@@ -6858,6 +6910,16 @@ event.stopPropagation();
 }
 
 if(searchingNow){
+
+return;
+
+}
+
+if(!document.getElementById("adultCheck").checked){
+
+alert(
+"Potwierdź, że masz ukończone 18 lat i akceptujesz regulamin."
+);
 
 return;
 
@@ -6986,7 +7048,11 @@ maxAge:
 Number(maxAge.value),
 
 profileGif:
-window.profileGif||null
+window.profileGif||null,
+
+adult:
+!!(document.getElementById("adultCheck")&&document.getElementById("adultCheck").checked)
+
 
 }
 );
@@ -8781,7 +8847,11 @@ maxAge:
 Number(maxAge.value),
 
 profileGif:
-window.profileGif||null
+window.profileGif||null,
+
+adult:
+!!(document.getElementById("adultCheck")&&document.getElementById("adultCheck").checked)
+
 
 }
 );

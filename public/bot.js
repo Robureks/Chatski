@@ -145,6 +145,7 @@ function startSearch() {
     minAge: 18,
     maxAge: 60,
     profileGif: null,
+    adult: true, // bot ma "25 lat"; serwer wymaga potwierdzenia pełnoletności
   });
 
   socket.emit("find");
