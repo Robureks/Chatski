@@ -6610,7 +6610,7 @@ clientId
 window.randomChatClientId=
 clientId;
 
-const SERVER_URL = "https://laptop-v4rlvatk.tailce8f35.ts.net/";
+const SERVER_URL = (/^https?:$/.test(location.protocol) ? location.origin : "https://chatski.onrender.com") + "/";
 window.SERVER_URL = SERVER_URL;
 window.server_url = SERVER_URL;
 function createSocket(){

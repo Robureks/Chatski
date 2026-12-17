@@ -1,8 +1,9 @@
 {
   "name": "random-chat",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "public/server.js",
   "scripts": {
+    "start": "node public/server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -17,5 +18,8 @@
     "express": "^5.2.1",
     "socket.io": "^4.8.3",
     "socket.io-client": "^4.8.4"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

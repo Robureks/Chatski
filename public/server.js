@@ -294,7 +294,16 @@ app.post(
   }
 );
 
-// Serwujemy WYŁĄCZNIE katalog public/, a nie cały projekt (__dirname).
+// server.js leży w public/, więc bez tej blokady kod serwera i dane (zgłoszenia, blokady)
+// byłyby do pobrania przez HTTP.
+const PRIVATE_FILE_RE = /^\/(server\.js|kolory-server\.js|bot\.js|colors\.json|data(\/|$))/i;
+app.use((req, res, next) => {
+  let p;
+  try { p = decodeURIComponent(req.path); } catch { return res.sendStatus(400); }
+  if (PRIVATE_FILE_RE.test(p)) return res.sendStatus(404);
+  next();
+});
+
 app.use(express.static(publicDir));
 
 app.use((error, req, res, next) => {
