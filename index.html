@@ -5887,7 +5887,7 @@ function sendImage(blob){
  r0.onerror=function(){toast('Nie udało się odczytać GIF-a z klawiatury.')};
  r0.readAsArrayBuffer(blob)}
 function fromUrl(src){if(/^data:image\//i.test(src)){if(window.receiveKeyboardGif)window.receiveKeyboardGif(src);return}fetch(src).then(function(r){return r.blob()}).then(sendImage).catch(function(){toast('Nie udało się pobrać GIF-a z klawiatury.')})}
-function fromImg(){var im=m.querySelectorAll('img');if(!im.length)return;toast('📎 Wykryto GIF z klawiatury…');
+function fromImg(){var im=m.querySelectorAll('img');if(!im.length)return;
  [].forEach.call(im,function(i){var src=i.currentSrc||i.src;i.remove();if(!src)return;if(/^(content|file):/i.test(src))imgFromCanvas(src);else fromUrl(src)});
  if(!m.textContent)m.innerHTML=''}
 m.addEventListener('input',function(){fromImg();if(!m.textContent&&m.firstChild)m.innerHTML=''});
@@ -5897,11 +5897,11 @@ function grab(dt,allowUrl){
  if(!dt)return false;var f=null,k;
  if(dt.files&&dt.files.length){for(k=0;k<dt.files.length;k++){if(/^image\//.test(dt.files[k].type)||!dt.files[k].type){f=dt.files[k];break}}}
  if(!f&&dt.items){for(k=0;k<dt.items.length;k++){var it=dt.items[k];if(it.kind==='file'&&/^image\//.test(it.type)){f=it.getAsFile();break}}}
- if(f){toast('📎 Wykryto GIF z klawiatury…');sendImage(f);return true}
+ if(f){sendImage(f);return true}
  var h=(dt.getData&&dt.getData('text/html'))||'',mm=h.match(/<img[^>]+src=["']([^"']+)["']/i);
- if(mm){toast('📎 Wykryto GIF z klawiatury…');fromUrl(mm[1].replace(/&amp;/g,'&'));return true}
+ if(mm){fromUrl(mm[1].replace(/&amp;/g,'&'));return true}
  if(allowUrl){var u=((dt.getData&&(dt.getData('text/uri-list')||dt.getData('text/plain')))||'').trim();
-  if(/^(https?|content|blob):\S+$/i.test(u)){toast('📎 Wykryto GIF z klawiatury…');fromUrl(u);return true}}
+  if(/^(https?|content|blob):\S+$/i.test(u)){fromUrl(u);return true}}
  return false}
 function diag(e,dt){try{var t=[].slice.call((dt&&dt.types)||[]).join(',');if(t&&t!=='text/plain')toast('ℹ️ '+(e.inputType||e.type)+': '+t)}catch(x){}}
 m.addEventListener('paste',function(e){var cd=e.clipboardData;if(!cd)return;
@@ -5919,8 +5919,6 @@ if(window.ResizeObserver)new ResizeObserver(lh).observe(m);
 </script>
 
 
-<button id="gifRowBtn" type="button" title="GIF-y" aria-label="Wyślij GIF">GIF</button>
-
 <button id="voiceBtn" type="button" title="Nagraj wiadomość głosową" class="" disabled="">🎤</button>
 
 <button id="sendVoiceBtn" type="button" title="Wyślij głosówkę" aria-label="Wyślij głosówkę" hidden>📤</button>
@@ -5930,24 +5928,6 @@ if(window.ResizeObserver)new ResizeObserver(lh).observe(m);
 <button id="sendBtn" type="button" disabled="">➤</button>
 
 </div>
-
-<div class="tools" bis_skin_checked="1">
-
-<button class="tool-btn" type="button" id="emojiBtn">
-<span class="ni ni-emoji">😄</span> Emoji </button>
-
-<button class="tool-btn" type="button" id="gifBtn">
-<span class="ni ni-gif">🎬</span> GIF </button>
-
-
-
-</div>
-
-<input id="gifSearch" type="search" placeholder="Szukaj GIF..." autocomplete="off" style="display: none;">
-
-<emoji-picker id="emojiPicker" class="dark" locale="pl" style="display: none;"> </emoji-picker>
-
-<div id="panel" bis_skin_checked="1" style="display: none;"><img src="https://media2.giphy.com/media/3mPhkCxwEJI1NLJg0l/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media0.giphy.com/media/1ojn1S7BTXUry8elNi/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media3.giphy.com/media/VH6Pkqvl5EXAI/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media0.giphy.com/media/Zyj4m1xUJFdDi/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media2.giphy.com/media/fM1EKC5SFzDa/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media2.giphy.com/media/H2u46cKU3VaXht6Iv9/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media3.giphy.com/media/xTiTnMhJTwNHChdTZS/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media2.giphy.com/media/3s0OTExhi8qzSC3nHC/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media3.giphy.com/media/zIatAEDb9NwwAd3cYE/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media2.giphy.com/media/xUPGcvCuJDFgKcNkbe/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media3.giphy.com/media/mO8muk7jFs9cgcD8RA/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media0.giphy.com/media/Y7frNfODMeVig/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media4.giphy.com/media/7W1rgKAxlDe3m/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media3.giphy.com/media/yVZrYMkdgY5Pi/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media3.giphy.com/media/EzON7mZDqJTY4/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media2.giphy.com/media/TKa7fQzChHylCQ89to/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media3.giphy.com/media/3o85xBy0wWCA7ql1ok/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media4.giphy.com/media/KFxo2Sv5WKFQjbZcwJ/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media3.giphy.com/media/ln1kU9AWZPRrRAJEmO/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media4.giphy.com/media/4asRlBKdJaPeBahjcL/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media0.giphy.com/media/nR4L10XlJcSeQ/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media1.giphy.com/media/5xtDaryWllpCYLoTkUU/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media2.giphy.com/media/XMMUWcz4XtDTNgZj22/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media4.giphy.com/media/l2z3TocXjILo4/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media4.giphy.com/media/n7ZO3QgwTaHOo/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media4.giphy.com/media/3oxVDK39zn4pGFsrpL/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media2.giphy.com/media/VIKa3CjZDCoymNcBY5/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media2.giphy.com/media/KztT2c4u8mYYUiMKdJ/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media1.giphy.com/media/gw3QAlEOnRVmjMk0/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"><img src="https://media3.giphy.com/media/RcEMr0uiigWcHUTF8l/100w.gif?cid=6146077ektpvb8mn6bc5gyllzxsh5xr3f136fl912f7ro0ml&amp;ep=v1_gifs_trending&amp;rid=100w.gif&amp;ct=g" class="gif" alt="GIF" loading="lazy"></div>
 
 <button id="nextBtn" type="button" disabled="">
 <img class="nx-ico" alt="" draggable="false" src="data:image/png;base64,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"><span class="nx-lbl">NASTĘPNY ROZMÓWCA</span></button>
@@ -6063,9 +6043,6 @@ console.log(
 typeof window.CapacitorAudioRecorder
 );
 
-</script>
-
-<script type="module" src="https://cdn.jsdelivr.net/npm/emoji-picker-element@^1/index.js">
 </script>
 
 <script src="/socket.io/socket.io.js"></script>
@@ -7115,21 +7092,6 @@ document.getElementById(
 "statusText"
 );
 
-const panel=
-document.getElementById(
-"panel"
-);
-
-const emojiPicker=
-document.getElementById(
-"emojiPicker"
-);
-
-const gifSearch=
-document.getElementById(
-"gifSearch"
-);
-
 const sendBtn=
 document.getElementById(
 "sendBtn"
@@ -7198,16 +7160,6 @@ document.getElementById(
 const cancelSearchBtn=
 document.getElementById(
 "cancelSearchBtn"
-);
-
-const emojiBtn=
-document.getElementById(
-"emojiBtn"
-);
-
-const gifBtn=
-document.getElementById(
-"gifBtn"
 );
 
 const soundBtn=
@@ -8065,10 +8017,6 @@ text
 );
 
 msg.value="";
-
-/* po wysłaniu zamknij listę emotek */
-emojiPicker.style.display="none";
-
 
 updateSendButton();
 
@@ -9006,270 +8954,8 @@ stopVoiceTimer();
 
 
 /* =========================
-   EMOJI
-========================= */
-
-emojiBtn.addEventListener(
-"click",
-function(){
-
-gifSearch.style.display=
-"none";
-
-panel.style.display=
-"none";
-
-panel.innerHTML="";
-
-const isOpen=
-emojiPicker.style.display===
-"block";
-
-if(isOpen){
-
-emojiPicker.style.display=
-"none";
-
-return;
-
-}
-
-emojiPicker.style.display=
-"block";
-
-}
-);
-
-emojiPicker.addEventListener(
-"emoji-click",
-function(event){
-
-const emoji=
-event.detail.unicode;
-
-const start=
-msg.selectionStart;
-
-const end=
-msg.selectionEnd;
-
-const value=
-msg.value;
-
-msg.value=
-value.slice(0,start)+
-emoji+
-value.slice(end);
-
-const newPosition=
-start+emoji.length;
-
-msg.setSelectionRange(
-newPosition,
-newPosition
-);
-
-msg.focus();
-
-}
-);
-
-
-/* =========================
-   GIF
-========================= */
-
-gifBtn.addEventListener(
-"click",
-function(){
-
-emojiPicker.style.display=
-"none";
-
-const open=
-gifSearch.style.display===
-"block";
-
-if(open){
-
-gifSearch.style.display=
-"none";
-
-panel.style.display=
-"none";
-
-panel.innerHTML="";
-
-return;
-
-}
-
-gifSearch.style.display=
-"block";
-
-panel.style.display=
-"grid";
-
-loadTrendingGIF();
-
-}
-);
-
-gifSearch.addEventListener(
-"input",
-searchGIF
-);
-
-/* Lista GIF-ów: 50 na stronę, doładowywanie przy przewijaniu (jak w Messengerze), wyniki po polsku */
-var gifQuery="",gifOffset=0,gifLoading=false,gifEnd=false,gifToken=0,gifSeen={},gifDebounce=null;
-
-async function fetchGifPage(reset){
-  if(reset){gifToken++;gifOffset=0;gifEnd=false;gifSeen={};gifLoading=false;panel.scrollTop=0;
-    panel.innerHTML='<div style="grid-column:1/-1;padding:16px;text-align:center;opacity:.85;font-size:13px">🔎 Ładuję GIF-y...</div>';}
-  if(gifLoading||gifEnd) return;
-  const token=gifToken;
-  gifLoading=true;
-  try{
-    const url="https://api.giphy.com/v1/gifs/"+(gifQuery?"search":"trending")+
-      "?api_key="+encodeURIComponent(window.GIPHY_KEY)+
-      (gifQuery?"&q="+encodeURIComponent(gifQuery):"")+
-      "&limit=50&offset="+gifOffset+"&lang=pl";
-    const res=await fetch(url);
-    if(!res.ok) throw new Error("Giphy HTTP "+res.status);
-    const data=await res.json();
-    if(token!==gifToken) return;
-    const list=Array.isArray(data.data)?data.data:[];
-    if(reset) panel.innerHTML="";
-    showGIFs(list,true);
-    gifOffset+=list.length;
-    const total=data.pagination&&data.pagination.total_count;
-    if(!list.length||(total&&gifOffset>=total)||gifOffset>=4900) gifEnd=true;
-    if(!panel.children.length){
-      panel.innerHTML='<div style="grid-column:1/-1;padding:16px;text-align:center;opacity:.85;font-size:13px">😕 Brak wyników dla tego hasła.</div>';
-    }
-  }catch(error){
-    console.error("GIF error:",error);
-    if(token===gifToken&&reset){
-      panel.innerHTML='<div style="grid-column:1/-1;padding:16px;text-align:center;opacity:.85;font-size:13px">😕 Nie udało się załadować GIF-ów ('+(error&&error.message?error.message:"błąd sieci")+')</div>';
-    }
-  }finally{
-    if(token===gifToken) gifLoading=false;
-  }
-}
-
-function searchGIF(){
-  clearTimeout(gifDebounce);
-  gifDebounce=setTimeout(function(){
-    gifQuery=gifSearch.value.trim();
-    fetchGifPage(true);
-  },350);
-}
-
-function loadTrendingGIF(){
-  gifQuery="";
-  return fetchGifPage(true);
-}
-
-panel.addEventListener("scroll",function(){
-  if(panel.scrollTop+panel.clientHeight>=panel.scrollHeight-250) fetchGifPage(false);
-});
-
-function showGIFs(gifs,append){
-
-if(!append) panel.innerHTML="";
-
-gifs.forEach(
-function(gif){
-
-if(gif.id){ if(gifSeen[gif.id]) return; gifSeen[gif.id]=1; }
-
-if(
-!gif.images ||
-!gif.images.fixed_width_small
-){
-
-return;
-
-}
-
-const imageUrl=
-gif.images.fixed_width_small.url;
-
-if(!imageUrl){
-
-return;
-
-}
-
-const img=
-document.createElement("img");
-
-img.src=
-imageUrl;
-
-img.className=
-"gif";
-
-img.alt=
-"GIF";
-
-img.loading=
-"lazy";
-
-img.addEventListener(
-"click",
-function(event){
-
-event.preventDefault();
-
-if(!inMatch){
-
-return;
-
-}
-
-console.log("GIF: próbuję wysłać:", imageUrl);
-
-if (socket && socket.connected) {
-    socket.emit("message", imageUrl);
-    console.log("GIF: socket.emit wykonany");
-} else {
-    console.error("GIF: SOCKET NIE JEST POŁĄCZONY");
-}
-
-panel.style.display=
-"none";
-
-gifSearch.style.display=
-"none";
-
-}
-);
-
-panel.appendChild(
-img
-);
-
-}
-);
-
-}
-
-
-/* =========================
    MENU CZATU
 ========================= */
-const gifRowBtn=document.getElementById("gifRowBtn");
-if(gifRowBtn){gifRowBtn.addEventListener("click",function(){gifBtn.click();});}
-/* Tryb przeglądarki (telefon): bez przycisku GIF obok mikrofonu. GIF-y nadal działają z klawiatury. */
-(function(){
-  var native=false;
-  try{native=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());}catch(e){}
-  if(!native&&gifRowBtn){
-    gifRowBtn.hidden=true;
-    gifRowBtn.style.setProperty('display','none','important');
-  }
-})();
 /* Auto-szukanie kolejnego rozmówcy (przełącznik w menu ⋮) */
 var autoNext=localStorage.getItem("chatskiAutoNext")==="on";
 var autoNextBtn=document.getElementById("autoNextBtn");
@@ -9377,7 +9063,7 @@ function emitInlineGif(dataUrl){
 }
 window.showToast = showToast;
 window.receiveKeyboardGif = async function(dataUrl) {
-    console.log("GBOARD GIF: funkcja została wywołana"); try{showToast("📎 Odebrano GIF z klawiatury, wysyłam…");}catch(_){}
+    console.log("GBOARD GIF: funkcja została wywołana");
     if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) {
         console.error("GBOARD GIF: nieprawidłowy DataURL");
         return;
@@ -9803,15 +9489,6 @@ if(
 event.key==="Escape"
 ){
 
-panel.style.display=
-"none";
-
-gifSearch.style.display=
-"none";
-
-emojiPicker.style.display=
-"none";
-
 closeReportModal();
 
 closeBlockModal();
@@ -10184,7 +9861,7 @@ if(document.getElementById("startScreen") &&
     "bg-msg-other":["Tło dymka rozmówcy","#chatScreen .msg.other"],
     "bg-buttons":["Tło przycisków Szukaj i Wyślij","#findBtn, #sendBtn"]
   };
-  var ITEMS = {"start": [["cs-x-start-logo-icon", ".logo-head", "Logo ◉"], ["cs-x-start-logo-name", ".logo-chat", "Napis Chatski"], ["cs-x-start-desc", ".start-description", "Opis pod logo"], ["cs-x-start-online", "#startScreen .online-stat:has(#startOnline)", "Napis „online”"], ["cs-x-start-online-num", "#startOnline", "Liczba online"], ["cs-x-start-seek", "#startScreen .online-stat:has(#startSearching)", "Napis „szuka”"], ["cs-x-start-seek-num", "#startSearching", "Liczba szukających"], ["cs-x-start-l-gender", "#startScreen label:has(+ #gender), #startScreen .field:has(#gender) > label", "Twoja płeć"], ["cs-x-start-v-gender", "#gender", "Twoja płeć: wybór w okienku"], ["cs-x-start-l-seeking", "#startScreen .field:has(#seeking) > label", "Szukam"], ["cs-x-start-v-seeking", "#seeking", "Szukam: wybór w okienku"], ["cs-x-start-l-photo", "#startScreen .profile-section > label", "Zdjęcie profilowe"], ["cs-x-start-b-photo", "#profileGifButton", "Przycisk „Wybierz GIF”"], ["cs-x-start-l-age", "#startScreen .field:has(#age) > label", "Twój wiek"], ["cs-x-start-v-age", "#age", "Twój wiek: wybór w okienku"], ["cs-x-start-l-min", "#startScreen label:has(+ #minAge), #startScreen .field:has(> #minAge) > label", "Szukam od"], ["cs-x-start-v-min", "#minAge", "Szukam od: wybór w okienku"], ["cs-x-start-l-max", "#startScreen label:has(+ #maxAge), #startScreen .field:has(> #maxAge) > label", "Szukam do"], ["cs-x-start-v-max", "#maxAge", "Szukam do: wybór w okienku"], ["cs-x-start-options", "select option", "Pozycje na rozwijanych listach"], ["cs-x-start-find", "#findBtn", "Przycisk „Szukaj rozmówcy”"], ["cs-x-start-gif-title", ".profile-gif-title", "Okno GIF: tytuł"], ["cs-x-start-gif-close", "#profileGifClose", "Okno GIF: przycisk ✕"], ["cs-x-start-gif-input", "#profileGifSearch", "Okno GIF: wpisywany tekst"], ["cs-x-start-gif-ph", "#profileGifSearch::placeholder", "Okno GIF: podpowiedź"], ["cs-x-start-gif-info", ".profile-gif-loading, .profile-gif-empty", "Okno GIF: komunikat"], ["cs-x-start-gif-err", ".profile-gif-error", "Okno GIF: błąd"]], "search": [["cs-x-search-pill", ".search-status-pill", "Aktywne wyszukiwanie"], ["cs-x-search-title", ".search-title", "Szukamy kogoś"], ["cs-x-search-title-b", ".search-title span", "dla Ciebie."], ["cs-x-search-text", ".search-text", "Opis wyszukiwania"], ["cs-x-search-cap-on", "#searchScreen .search-stat-card:has(#searchOnline) .search-stat-caption", "Napis „ONLINE”"], ["cs-x-search-num-on", "#searchOnline", "Liczba online"], ["cs-x-search-cap-seek", "#searchScreen .search-stat-card:has(#searchSearching) .search-stat-caption", "Napis „SZUKA”"], ["cs-x-search-num-seek", "#searchSearching", "Liczba szukających"], ["cs-x-search-icon", "#searchScreen .search-stat-icon", "Ikonki przy liczbach"], ["cs-x-search-cancel", "#cancelSearchBtn, #cancelSearchBtn span", "Anuluj wyszukiwanie"], ["cs-x-search-footer", "#cancelSearchBtn ~ * span, #cancelSearchBtn ~ span, #searchScreen [class*=\"footer\"], #searchScreen [class*=\"footer\"] span", "Chatski · Poznaj kogoś nowego"]], "chat": [["cs-x-chat-name", ".person-name", "Nazwa rozmówcy"], ["cs-x-chat-pstatus", ".person-status", "Status „Połączono”"], ["cs-x-chat-onlinebox", "#onlineBox", "Licznik online"], ["cs-x-chat-menubtn", "#chatMenuBtn", "Przycisk menu ⋮"], ["cs-x-chat-report", "#reportBtn", "Menu: Zgłoś"], ["cs-x-chat-block", "#blockBtn", "Menu: Zablokuj"], ["cs-x-chat-status", "#statusText", "Napis statusu („Gotowy”)"], ["cs-x-chat-typing", "#typingBar", "Rozmówca pisze"], ["cs-x-chat-recording", "#voiceRecordingBar", "Rozmówca nagrywa głosówkę"], ["cs-x-chat-mine", "#chat .msg.me", "Moje wiadomości"], ["cs-x-chat-other", "#chat .msg.other", "Wiadomości rozmówcy"], ["cs-x-chat-vtime", ".voice-time, .voice-time span", "Czas na głosówce"], ["cs-x-chat-vplay", ".voice-play-btn", "Przycisk ▶ głosówki"], ["cs-x-chat-input", "#msg", "Wpisywany tekst"], ["cs-x-chat-input-ph", "#msg::placeholder", "Napisz wiadomość..."], ["cs-x-chat-timer", "#voiceTimer", "Licznik nagrywania"], ["cs-x-chat-send", "#sendBtn", "Przycisk wyślij ➤"], ["cs-x-chat-emoji", "#emojiBtn", "Przycisk Emoji"], ["cs-x-chat-gif", "#gifBtn", "Przycisk GIF"], ["cs-x-chat-gsearch", "#gifSearch", "Szukaj GIF: tekst"], ["cs-x-chat-gsearch-ph", "#gifSearch::placeholder", "Szukaj GIF: podpowiedź"], ["cs-x-chat-next", "#nextBtn", "Następny rozmówca"], ["cs-x-chat-end", "#disconnectBtn", "Zakończ rozmowę"], ["cs-x-chat-toast", "#toast", "Powiadomienia (na wszystkich ekranach)"], ["cs-x-chat-rep-title", "#reportModal .modal-title", "Zgłoszenie: tytuł"], ["cs-x-chat-rep-text", "#reportModal .modal-text", "Zgłoszenie: opis"], ["cs-x-chat-rep-opt", "#reportModal .report-option", "Zgłoszenie: powody"], ["cs-x-chat-rep-cancel", "#reportCancelBtn", "Zgłoszenie: Anuluj"], ["cs-x-chat-blk-title", "#blockModal .modal-title", "Blokada: tytuł"], ["cs-x-chat-blk-text", "#blockModal .modal-text", "Blokada: opis"], ["cs-x-chat-blk-yes", "#confirmBlockBtn", "Blokada: Tak, zablokuj"], ["cs-x-chat-blk-cancel", "#blockCancelBtn", "Blokada: Anuluj"], ["cs-x-chat-ach-title", "#achievementDetailTitle", "Odznaka: tytuł"], ["cs-x-chat-ach-text", ".achievement-detail-card p", "Odznaka: opis"], ["cs-x-chat-ach-close", ".achievement-detail-close", "Odznaka: przycisk ×"]]};
+  var ITEMS = {"start": [["cs-x-start-logo-icon", ".logo-head", "Logo ◉"], ["cs-x-start-logo-name", ".logo-chat", "Napis Chatski"], ["cs-x-start-desc", ".start-description", "Opis pod logo"], ["cs-x-start-online", "#startScreen .online-stat:has(#startOnline)", "Napis „online”"], ["cs-x-start-online-num", "#startOnline", "Liczba online"], ["cs-x-start-seek", "#startScreen .online-stat:has(#startSearching)", "Napis „szuka”"], ["cs-x-start-seek-num", "#startSearching", "Liczba szukających"], ["cs-x-start-l-gender", "#startScreen label:has(+ #gender), #startScreen .field:has(#gender) > label", "Twoja płeć"], ["cs-x-start-v-gender", "#gender", "Twoja płeć: wybór w okienku"], ["cs-x-start-l-seeking", "#startScreen .field:has(#seeking) > label", "Szukam"], ["cs-x-start-v-seeking", "#seeking", "Szukam: wybór w okienku"], ["cs-x-start-l-photo", "#startScreen .profile-section > label", "Zdjęcie profilowe"], ["cs-x-start-b-photo", "#profileGifButton", "Przycisk „Wybierz GIF”"], ["cs-x-start-l-age", "#startScreen .field:has(#age) > label", "Twój wiek"], ["cs-x-start-v-age", "#age", "Twój wiek: wybór w okienku"], ["cs-x-start-l-min", "#startScreen label:has(+ #minAge), #startScreen .field:has(> #minAge) > label", "Szukam od"], ["cs-x-start-v-min", "#minAge", "Szukam od: wybór w okienku"], ["cs-x-start-l-max", "#startScreen label:has(+ #maxAge), #startScreen .field:has(> #maxAge) > label", "Szukam do"], ["cs-x-start-v-max", "#maxAge", "Szukam do: wybór w okienku"], ["cs-x-start-options", "select option", "Pozycje na rozwijanych listach"], ["cs-x-start-find", "#findBtn", "Przycisk „Szukaj rozmówcy”"], ["cs-x-start-gif-title", ".profile-gif-title", "Okno GIF: tytuł"], ["cs-x-start-gif-close", "#profileGifClose", "Okno GIF: przycisk ✕"], ["cs-x-start-gif-input", "#profileGifSearch", "Okno GIF: wpisywany tekst"], ["cs-x-start-gif-ph", "#profileGifSearch::placeholder", "Okno GIF: podpowiedź"], ["cs-x-start-gif-info", ".profile-gif-loading, .profile-gif-empty", "Okno GIF: komunikat"], ["cs-x-start-gif-err", ".profile-gif-error", "Okno GIF: błąd"]], "search": [["cs-x-search-pill", ".search-status-pill", "Aktywne wyszukiwanie"], ["cs-x-search-title", ".search-title", "Szukamy kogoś"], ["cs-x-search-title-b", ".search-title span", "dla Ciebie."], ["cs-x-search-text", ".search-text", "Opis wyszukiwania"], ["cs-x-search-cap-on", "#searchScreen .search-stat-card:has(#searchOnline) .search-stat-caption", "Napis „ONLINE”"], ["cs-x-search-num-on", "#searchOnline", "Liczba online"], ["cs-x-search-cap-seek", "#searchScreen .search-stat-card:has(#searchSearching) .search-stat-caption", "Napis „SZUKA”"], ["cs-x-search-num-seek", "#searchSearching", "Liczba szukających"], ["cs-x-search-icon", "#searchScreen .search-stat-icon", "Ikonki przy liczbach"], ["cs-x-search-cancel", "#cancelSearchBtn, #cancelSearchBtn span", "Anuluj wyszukiwanie"], ["cs-x-search-footer", "#cancelSearchBtn ~ * span, #cancelSearchBtn ~ span, #searchScreen [class*=\"footer\"], #searchScreen [class*=\"footer\"] span", "Chatski · Poznaj kogoś nowego"]], "chat": [["cs-x-chat-name", ".person-name", "Nazwa rozmówcy"], ["cs-x-chat-pstatus", ".person-status", "Status „Połączono”"], ["cs-x-chat-onlinebox", "#onlineBox", "Licznik online"], ["cs-x-chat-menubtn", "#chatMenuBtn", "Przycisk menu ⋮"], ["cs-x-chat-report", "#reportBtn", "Menu: Zgłoś"], ["cs-x-chat-block", "#blockBtn", "Menu: Zablokuj"], ["cs-x-chat-status", "#statusText", "Napis statusu („Gotowy”)"], ["cs-x-chat-typing", "#typingBar", "Rozmówca pisze"], ["cs-x-chat-recording", "#voiceRecordingBar", "Rozmówca nagrywa głosówkę"], ["cs-x-chat-mine", "#chat .msg.me", "Moje wiadomości"], ["cs-x-chat-other", "#chat .msg.other", "Wiadomości rozmówcy"], ["cs-x-chat-vtime", ".voice-time, .voice-time span", "Czas na głosówce"], ["cs-x-chat-vplay", ".voice-play-btn", "Przycisk ▶ głosówki"], ["cs-x-chat-input", "#msg", "Wpisywany tekst"], ["cs-x-chat-input-ph", "#msg::placeholder", "Napisz wiadomość..."], ["cs-x-chat-timer", "#voiceTimer", "Licznik nagrywania"], ["cs-x-chat-send", "#sendBtn", "Przycisk wyślij ➤"], ["cs-x-chat-next", "#nextBtn", "Następny rozmówca"], ["cs-x-chat-end", "#disconnectBtn", "Zakończ rozmowę"], ["cs-x-chat-toast", "#toast", "Powiadomienia (na wszystkich ekranach)"], ["cs-x-chat-rep-title", "#reportModal .modal-title", "Zgłoszenie: tytuł"], ["cs-x-chat-rep-text", "#reportModal .modal-text", "Zgłoszenie: opis"], ["cs-x-chat-rep-opt", "#reportModal .report-option", "Zgłoszenie: powody"], ["cs-x-chat-rep-cancel", "#reportCancelBtn", "Zgłoszenie: Anuluj"], ["cs-x-chat-blk-title", "#blockModal .modal-title", "Blokada: tytuł"], ["cs-x-chat-blk-text", "#blockModal .modal-text", "Blokada: opis"], ["cs-x-chat-blk-yes", "#confirmBlockBtn", "Blokada: Tak, zablokuj"], ["cs-x-chat-blk-cancel", "#blockCancelBtn", "Blokada: Anuluj"], ["cs-x-chat-ach-title", "#achievementDetailTitle", "Odznaka: tytuł"], ["cs-x-chat-ach-text", ".achievement-detail-card p", "Odznaka: opis"], ["cs-x-chat-ach-close", ".achievement-detail-close", "Odznaka: przycisk ×"]]};
   var TABS = {start:["Start","startScreen"], search:["Szukanie","searchScreen"], chat:["Rozmowa","chatScreen"]};
   var BGTAB = {"bg-page":"start","bg-buttons":"start","bg-msg-me":"chat","bg-msg-other":"chat"};
   BG["bg-start-card"] = ["Tło: Okno główne", "#startScreen .start-card"];
@@ -10203,16 +9880,14 @@ if(document.getElementById("startScreen") &&
   BG["bg-chat-header"] = ["Tło: Nagłówek", "#chatScreen .chat-header"];
   BG["bg-chat-messages"] = ["Tło: Okno wiadomości", "#chat"];
   BG["bg-chat-input"] = ["Tło: Pole wpisywania", "#msg"];
-  BG["bg-chat-tools"] = ["Tło: Przyciski Emoji i GIF", "#emojiBtn, #gifBtn"];
   BG["bg-chat-next"] = ["Tło: Przycisk Następny", "#nextBtn"];
   BG["bg-chat-end"] = ["Tło: Przycisk Zakończ", "#disconnectBtn"];
   BG["bg-chat-menu"] = ["Tło: Menu ⋮", "#chatMenu"];
-  BG["bg-chat-gifpanel"] = ["Tło: Panel z GIF-ami", "#panel"];
   BG["bg-chat-toast"] = ["Tło: Powiadomienie", "#toast"];
   BG["bg-chat-modals"] = ["Tło: Okna zgłoszenia i blokady", ".modal-backdrop .modal"];
   BG["bg-chat-options"] = ["Tło: Przyciski w tych oknach", ".modal-backdrop .report-option, .modal-backdrop .modal-cancel"];
   BG["bg-chat-achievement"] = ["Tło: Okno odznaki", ".achievement-detail-card"];
-  var BOXTAB = {"bg-start-card": "start", "bg-start-onlinebox": "start", "bg-start-fields": "start", "bg-start-profile": "start", "bg-start-photobtn": "start", "bg-start-preview": "start", "bg-start-gifbox": "start", "bg-start-gifsearch": "start", "bg-search-card": "search", "bg-search-pill": "search", "bg-search-stats": "search", "bg-search-cancel": "search", "bg-chat-card": "chat", "bg-chat-header": "chat", "bg-chat-messages": "chat", "bg-chat-input": "chat", "bg-chat-tools": "chat", "bg-chat-next": "chat", "bg-chat-end": "chat", "bg-chat-menu": "chat", "bg-chat-gifpanel": "chat", "bg-chat-toast": "chat", "bg-chat-modals": "chat", "bg-chat-options": "chat", "bg-chat-achievement": "chat"};
+  var BOXTAB = {"bg-start-card": "start", "bg-start-onlinebox": "start", "bg-start-fields": "start", "bg-start-profile": "start", "bg-start-photobtn": "start", "bg-start-preview": "start", "bg-start-gifbox": "start", "bg-start-gifsearch": "start", "bg-search-card": "search", "bg-search-pill": "search", "bg-search-stats": "search", "bg-search-cancel": "search", "bg-chat-card": "chat", "bg-chat-header": "chat", "bg-chat-messages": "chat", "bg-chat-input": "chat", "bg-chat-next": "chat", "bg-chat-end": "chat", "bg-chat-menu": "chat", "bg-chat-gifpanel": "chat", "bg-chat-toast": "chat", "bg-chat-modals": "chat", "bg-chat-options": "chat", "bg-chat-achievement": "chat"};
   Object.keys(BOXTAB).forEach(function(k){ BGTAB[k] = BOXTAB[k]; });
   // ===== Nowe pozycje edytora: ramki/poświata, ikony/napisy, odznaki, tła neonowych elementów =====
   var UP = ":not(#_)".repeat(12);
@@ -10222,9 +9897,7 @@ if(document.getElementById("startScreen") &&
   [["snd","#soundBtn","Przycisk dźwięku","start"],["thm","#themeToggle","Przycisk trybu jasny/ciemny","start"],
    ["gms","#gamesBtn","Przycisk gier","chat"],["mnu","#chatMenuBtn","Przycisk menu ⋮","chat"],
    ["onl","#onlineBox","Okienko „online”","chat"],["voc","#voiceBtn","Przycisk mikrofonu","chat"],
-   ["snb","#sendBtn","Przycisk Wyślij","chat"],["gfr","#gifRowBtn","Przycisk GIF przy polu wiadomości","chat"],
-   ["emo","#emojiBtn","Przycisk Emoji","chat"],["gif","#gifBtn","Przycisk GIF","chat"],
-   ["nxt","#nextBtn","Przycisk Następny rozmówca","chat"],["end","#disconnectBtn","Przycisk Zakończ rozmowę","chat"]].forEach(function(b){
+   ["snb","#sendBtn","Przycisk Wyślij","chat"],["nxt","#nextBtn","Przycisk Następny rozmówca","chat"],["end","#disconnectBtn","Przycisk Zakończ rozmowę","chat"]].forEach(function(b){
     addX("nb-" + b[0], "nb", b[1], "Ramka i poświata: " + b[2], b[3]);
     addX("ni-" + b[0], "ni", b[1], "Ikona i napis: " + b[2], b[3]);
   });
@@ -10236,7 +9909,7 @@ if(document.getElementById("startScreen") &&
    ["bg-snd","Tło: Przycisk dźwięku","#soundBtn","start"],["bg-thm","Tło: Przycisk trybu jasny/ciemny","#themeToggle","start"],
    ["bg-gms","Tło: Przycisk gier","#gamesBtn","chat"],["bg-mnu","Tło: Przycisk menu ⋮","#chatMenuBtn","chat"],
    ["bg-onl","Tło: Okienko „online”","#onlineBox","chat"],["bg-voc","Tło: Przycisk mikrofonu","#voiceBtn","chat"],
-   ["bg-snb","Tło: Przycisk Wyślij","#sendBtn","chat"],["bg-gfr","Tło: Przycisk GIF przy polu wiadomości","#gifRowBtn","chat"]].forEach(function(b){
+   ["bg-snb","Tło: Przycisk Wyślij","#sendBtn","chat"]].forEach(function(b){
     BG[b[0]] = [b[1], b[2]]; BGTAB[b[0]] = b[3];
   });
   // ===== Głosówki, nagrywanie, wysyłanie =====
