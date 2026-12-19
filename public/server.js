@@ -21,7 +21,7 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MAX_VOICE_MS = 60 * 1000;
 
 const GIPHY_MEDIA_HOST_RE = /^(media\d*|i)\.giphy\.com$/;
-const OWN_UPLOAD_PATH_RE = /^\/uploads\/[a-f0-9]{32}\.(gif|png|jpg|webp|avif)$/;
+const OWN_UPLOAD_PATH_RE = /^\/uploads\/[a-f0-9]{32}\.gif$/;
 
 // Typ obrazu rozpoznajemy po zawartości pliku, a nie po nagłówku Content-Type (który kłamie).
 function detectImageType(buf) {
@@ -70,6 +70,32 @@ function isAllowedImageUrl(text) {
     OWN_UPLOAD_PATH_RE.test(url.pathname) &&
     url.search === ""
   );
+}
+
+// Zakaz linków w wiadomościach tekstowych. Własne GIF-y i GIF-y z Giphy
+// (isAllowedImageUrl) sprawdzamy wcześniej i nie przechodzą przez ten filtr.
+const LINK_TLDS =
+  "com|pl|net|org|eu|io|ly|gg|tv|xyz|info|ru|de|cc|link|app|site|online|top|club|shop|ws|vip|fun|live|me|dev|page|click|store|biz";
+const LINK_RE = new RegExp(
+  "\\b(?:https?|ftp):\\/\\/|\\bwww\\s*\\.|" +
+    "\\b[a-z0-9][a-z0-9-]*(?:\\.[a-z0-9-]+)*\\.(?:" + LINK_TLDS + ")(?![a-z0-9])|" +
+    "\\b\\d{1,3}(?:\\.\\d{1,3}){3}\\b",
+  "i"
+);
+// Po "sklejeniu" zapisów typu "wp . pl", "wp kropka pl", "wp[.]pl" sprawdzamy tylko
+// najpopularniejsze końcówki, żeby nie łapać zwykłych zdań ("Super. Top!").
+const LINK_RE_SPACED = /\b[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.(?:com|pl|net|org|eu|io)(?![a-z0-9])/i;
+
+function containsLink(text) {
+  const plain = String(text || "");
+  if (LINK_RE.test(plain)) return true;
+
+  const squashed = plain
+    .replace(/\s*[\[({]\s*\.\s*[\])}]\s*/g, ".")
+    .replace(/\s*[\[({]?\s*\b(?:kropka|dot)\b\s*[\])}]?\s*/gi, ".")
+    .replace(/\s*\.\s*/g, ".");
+
+  return LINK_RE_SPACED.test(squashed);
 }
 
 // Prosty licznik: maksymalnie `limit` zdarzeń na okno `windowMs`.
@@ -343,6 +369,11 @@ app.post(
 
     if (!extension) {
       return res.status(415).json({ error: "Nieobsługiwany format obrazu." });
+    }
+
+    // Zdjęcia, wklejone obrazy i naklejki są wyłączone: przyjmujemy wyłącznie GIF-y.
+    if (extension !== "gif") {
+      return res.status(415).json({ error: "Zdjęcia i naklejki są wyłączone. Można wysyłać tylko GIF-y." });
     }
 
     if (uploadsBytes + req.body.length > MAX_UPLOADS_BYTES) {
@@ -922,7 +953,12 @@ io.on("connection", socket => {
 
     if (!text || text.length > 5000) return;
 
-    const kind = isAllowedImageUrl(text) ? "image" : "text";
+    const isImage = isAllowedImageUrl(text);
+
+    // Link jest po cichu odrzucany: nadawca nie dostaje żadnego komunikatu.
+    if (!isImage && containsLink(text)) return;
+
+    const kind = isImage ? "image" : "text";
 
     logRoomMessage(room, socket.id, kind, text);
 

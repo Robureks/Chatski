@@ -60,7 +60,7 @@ function terms() {
 <p class="muted">Ostatnia aktualizacja: ${UPDATED}</p>
 
 <h2>1. Postanowienia ogólne</h2>
-<p>Chatski to bezpłatny serwis internetowy, który łączy w losowe pary osoby chcące porozmawiać na czacie (tekst, obrazy, GIF-y i wiadomości głosowe). Usługodawcą jest: ${o.name}, ${o.address}, kontakt: ${o.email}.</p>
+<p>Chatski to bezpłatny serwis internetowy, który łączy w losowe pary osoby chcące porozmawiać na czacie (tekst, GIF-y i wiadomości głosowe). Usługodawcą jest: ${o.name}, ${o.address}, kontakt: ${o.email}.</p>
 <p>Korzystanie z serwisu oznacza akceptację niniejszego regulaminu oraz <a href="/prywatnosc">Polityki prywatności</a>.</p>
 
 <h2>2. Warunki korzystania</h2>
@@ -123,7 +123,7 @@ function privacy() {
   <li><strong>Adres IP</strong>. Jest potrzebny technicznie do połączenia i ochrony przed nadużyciami (limity, blokady). W bazie danych zapisujemy go wyłącznie w postaci nieodwracalnego skrótu i tylko wtedy, gdy ktoś został zgłoszony lub zablokowany.</li>
   <li><strong>Dane profilu podane przy szukaniu</strong>: płeć, wiek, kogo szukasz, przedział wieku i opcjonalny GIF profilowy. Są przechowywane w pamięci serwera tylko na czas połączenia (po nagłym rozłączeniu jeszcze do 30 sekund, aby można było wrócić do rozmowy) i nie trafiają do bazy danych.</li>
   <li><strong>Wiadomości tekstowe i głosowe</strong> są przekazywane rozmówcy na bieżąco i nie są zapisywane. Ostatnie do 30 wiadomości z rozmowy są przechowywane w pamięci do jej zakończenia. Jeśli jedna z osób nagle się rozłączy, wiadomości wysłane w tym czasie przez rozmówcę czekają w pamięci serwera do 30 sekund, aby dostarczyć je po powrocie. Trafiają do bazy danych tylko wtedy, gdy rozmówca Cię zgłosi (wtedy dołączamy do zgłoszenia zapis rozmowy).</li>
-  <li><strong>Wysłane obrazy</strong> są przechowywane na serwerze pod losowym adresem do 24 godzin, a następnie usuwane.</li>
+  <li><strong>Wysłane GIF-y</strong> są przechowywane na serwerze pod losowym adresem do 24 godzin, a następnie usuwane.</li>
   <li><strong>Blokady, zgłoszenia i bany</strong>: zapisujemy identyfikatory urządzeń, powód zgłoszenia, zapis rozmowy dołączony do zgłoszenia oraz skrót adresu IP.</li>
 </ul>
 

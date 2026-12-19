@@ -5891,6 +5891,7 @@ function sendImage(blob){
  var r0=new FileReader();
  r0.onload=function(){
   var t=/^image\//.test(blob.type||'')?blob.type:sniff(r0.result,'image/gif');
+  if(t!=='image/gif'){toast('Zdjęcia i naklejki są wyłączone. Można wysyłać tylko GIF-y.');return}
   var b=(t===blob.type)?blob:new Blob([blob],{type:t});
   var fr=new FileReader();
   fr.onload=function(){if(window.receiveKeyboardGif)window.receiveKeyboardGif(fr.result)};
@@ -9444,6 +9445,10 @@ function emitInlineGif(dataUrl){
 }
 window.showToast = showToast;
 window.receiveKeyboardGif = async function(dataUrl) {
+    if (typeof dataUrl === "string" && !/^data:image\/gif[;,]/i.test(dataUrl)) {
+        try { showToast("Zdjęcia i naklejki są wyłączone. Można wysyłać tylko GIF-y."); } catch (_) {}
+        return;
+    }
     console.log("GBOARD GIF: funkcja została wywołana"); try{showToast("📎 Odebrano GIF z klawiatury, wysyłam…");}catch(_){}
     if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) {
         console.error("GBOARD GIF: nieprawidłowy DataURL");
@@ -9565,6 +9570,10 @@ msg.addEventListener(
                         return;
                     }
 
+                    if (file.type !== "image/gif") {
+                        showToast("Zdjęcia i naklejki są wyłączone. Można wysyłać tylko GIF-y.");
+                        return;
+                    }
                     const reader = new FileReader();
                     reader.onload = async function() {
                         try {
