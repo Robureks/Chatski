@@ -400,6 +400,13 @@ app.use((error, req, res, next) => {
 
 const waitingUsers = new Map();
 
+// Powrót po nagłym rozłączeniu (zamknięta przeglądarka, utrata sieci).
+// clientId -> { room, partnerSocketId, profile, queue, queueBytes, timer }
+const pendingResume = new Map();
+const RESUME_GRACE_MS = 30 * 1000;
+const RESUME_QUEUE_MAX = 50;
+const RESUME_QUEUE_BYTES = 8 * 1024 * 1024;
+
 function normalizeGender(value) {
   const v = String(value || "").trim().toLowerCase();
   if (v === "male" || v === "mężczyzna" || v === "mezczyzna") return "male";
@@ -568,6 +575,8 @@ function endChat(socket) {
   const room = socket.data.room;
   const partner = getPartner(socket);
 
+  cancelPendingFor(socket);
+
   removeFromQueue(socket);
 
   socket.data.room = null;
@@ -587,6 +596,202 @@ function endChat(socket) {
     removeFromQueue(partner);
     partner.emit("partner-left");
   }
+}
+
+// ==============================================
+// POWRÓT PO NAGŁYM ROZŁĄCZENIU
+// ==============================================
+// Gdy ktoś w trakcie rozmowy nagle zniknie, jego rozmówca przez RESUME_GRACE_MS
+// niczego nie widzi (bez komunikatu). Jeśli ta osoba wróci w tym czasie (to samo
+// clientId), wraca do tej samej rozmowy. Jeśli nie, rozmówca dostaje zwykłe
+// "partner-left".
+
+function profileSnapshot(data) {
+  return {
+    adult: data.adult,
+    gender: data.gender,
+    seeking: data.seeking,
+    age: data.age,
+    minAge: data.minAge,
+    maxAge: data.maxAge,
+    profileGif: data.profileGif
+  };
+}
+
+// Zwraca true, jeśli rozmowa została wstrzymana i czeka na powrót osoby.
+function beginResumeGrace(socket, reason) {
+  const d = socket.data;
+
+  if (d.banned || d.state !== "matched" || !d.room) return false;
+
+  // Świadome rozłączenia nie dostają czasu na powrót.
+  if (
+    reason === "client namespace disconnect" ||
+    reason === "server namespace disconnect" ||
+    reason === "server shutting down"
+  ) {
+    return false;
+  }
+
+  const partner = getPartner(socket);
+  if (!partner || partner.data.room !== d.room || partner.data.state !== "matched") {
+    return false;
+  }
+
+  const previous = pendingResume.get(d.clientId);
+  if (previous) clearTimeout(previous.timer);
+
+  const entry = {
+    room: d.room,
+    partnerSocketId: partner.id,
+    profile: profileSnapshot(d),
+    queue: [],
+    queueBytes: 0,
+    timer: null
+  };
+
+  entry.timer = setTimeout(() => expireResume(d.clientId, entry), RESUME_GRACE_MS);
+  pendingResume.set(d.clientId, entry);
+
+  partner.data.pendingPartnerKey = d.clientId;
+
+  removeFromQueue(socket);
+  d.state = "idle";
+  d.room = null;
+  d.partnerId = null;
+
+  console.log(`RESUME-WAIT: ${d.clientId.slice(0, 8)} | ${reason}`);
+  return true;
+}
+
+// Czas minął: dopiero teraz rozmówca dowiaduje się, że druga osoba wyszła.
+function expireResume(clientId, entry) {
+  if (pendingResume.get(clientId) !== entry) return;
+  pendingResume.delete(clientId);
+
+  const partner = io.sockets.sockets.get(entry.partnerSocketId);
+
+  if (
+    partner &&
+    partner.data.room === entry.room &&
+    partner.data.pendingPartnerKey === clientId
+  ) {
+    partner.leave(entry.room);
+    partner.data.room = null;
+    partner.data.partnerId = null;
+    partner.data.state = "idle";
+    partner.data.pendingPartnerKey = null;
+    removeFromQueue(partner);
+    partner.emit("partner-left");
+  }
+
+  roomLogs.delete(entry.room);
+  updateStats();
+}
+
+// Rozmowa kończy się naprawdę (np. rozmówca kliknął "Dalej"): nikt już nie wróci.
+function cancelPendingFor(socket) {
+  const key = socket.data && socket.data.pendingPartnerKey;
+  if (!key) return;
+
+  const entry = pendingResume.get(key);
+
+  if (entry && entry.partnerSocketId === socket.id) {
+    clearTimeout(entry.timer);
+    pendingResume.delete(key);
+  }
+
+  socket.data.pendingPartnerKey = null;
+}
+
+// Wiadomości wysłane przez rozmówcę, gdy druga osoba jest poza czatem,
+// czekają w pamięci maksymalnie do końca okna powrotu.
+function queueForPendingPartner(socket, event, payload, size) {
+  const key = socket.data.pendingPartnerKey;
+  const entry = key ? pendingResume.get(key) : null;
+
+  if (!entry) return;
+  if (entry.queue.length >= RESUME_QUEUE_MAX) return;
+  if (entry.queueBytes + size > RESUME_QUEUE_BYTES) return;
+
+  entry.queue.push({ event, payload });
+  entry.queueBytes += size;
+}
+
+// Nowe połączenie tej samej osoby: przywraca rozmowę po cichu (rozmówca nic nie dostaje).
+function tryResumeSession(socket) {
+  const clientId = socket.data.clientId;
+
+  let partner = null;
+  let room = null;
+  let profile = null;
+  let queue = [];
+
+  const entry = pendingResume.get(clientId);
+
+  if (entry) {
+    clearTimeout(entry.timer);
+    pendingResume.delete(clientId);
+
+    partner = io.sockets.sockets.get(entry.partnerSocketId) || null;
+
+    if (
+      !partner ||
+      partner.data.room !== entry.room ||
+      partner.data.pendingPartnerKey !== clientId
+    ) {
+      return false;
+    }
+
+    room = entry.room;
+    profile = entry.profile;
+    queue = entry.queue;
+  } else {
+    // Stare połączenie mogło jeszcze nie zostać wykryte jako martwe przez serwer.
+    // Wtedy nowe połączenie tej samej osoby przejmuje rozmowę.
+    for (const other of io.sockets.sockets.values()) {
+      if (other.id === socket.id || !other.data || other.data.clientId !== clientId) continue;
+      if (other.data.state !== "matched" || !other.data.room) continue;
+
+      const candidate = getPartner(other);
+      if (!candidate || candidate.data.room !== other.data.room) continue;
+
+      partner = candidate;
+      room = other.data.room;
+      profile = profileSnapshot(other.data);
+
+      other.data.replaced = true;
+      other.data.state = "idle";
+      other.data.room = null;
+      other.data.partnerId = null;
+      other.disconnect(true);
+      break;
+    }
+
+    if (!partner) return false;
+  }
+
+  Object.assign(socket.data, profile);
+  socket.data.room = room;
+  socket.data.partnerId = partner.id;
+  socket.data.state = "matched";
+
+  partner.data.partnerId = socket.id;
+  partner.data.pendingPartnerKey = null;
+
+  socket.join(room);
+
+  socket.emit("connection-restored", {
+    partnerId: partner.id,
+    profileGif: partner.data.profileGif || null
+  });
+
+  for (const item of queue) {
+    socket.emit(item.event, item.payload);
+  }
+
+  console.log(`RESUME: ${socket.id} <-> ${partner.id} | ${room}`);
+  return true;
 }
 
 // Odcina od razu wszystkie aktualnie połączone sockety, które mają aktywnego bana.
@@ -647,6 +852,7 @@ io.on("connection", socket => {
     room: null,
     partnerId: null,
     state: "idle",
+    pendingPartnerKey: null,
     limits: {
       message: createLimiter(8, 5000),
       typing: createLimiter(3, 3000),
@@ -658,6 +864,8 @@ io.on("connection", socket => {
   };
 
   console.log(`CONNECT: ${socket.id} | online=${io.sockets.sockets.size}`);
+
+  tryResumeSession(socket);
 
   // Nowy klient dostaje aktualne liczniki od razu.
   socket.emit("online", io.sockets.sockets.size);
@@ -718,7 +926,10 @@ io.on("connection", socket => {
 
     logRoomMessage(room, socket.id, kind, text);
 
-    io.to(room).emit("message", { text, sender: socket.id, kind });
+    const payload = { text, sender: socket.id, kind };
+
+    io.to(room).emit("message", payload);
+    queueForPendingPartner(socket, "message", payload, text.length);
   });
 
   socket.on("typing", () => {
@@ -756,12 +967,15 @@ io.on("connection", socket => {
 
     logRoomMessage(room, socket.id, "voice", "[głosówka " + buffer.length + " B]");
 
-    socket.to(room).emit("voice-message", {
+    const voicePayload = {
       audio: buffer,
       sender: socket.id,
       mimeType,
       duration
-    });
+    };
+
+    socket.to(room).emit("voice-message", voicePayload);
+    queueForPendingPartner(socket, "voice-message", voicePayload, buffer.length);
   });
 
   // ZGŁOSZENIE: partner pochodzi z serwera, nie z danych od klienta.
@@ -812,6 +1026,19 @@ io.on("connection", socket => {
 
   socket.on("disconnect", reason => {
     console.log(`DISCONNECT: ${socket.id} | ${reason}`);
+
+    // Połączenie przejęte przez nowe (ta sama osoba): rozmowa trwa dalej.
+    if (socket.data.replaced) {
+      updateStats();
+      return;
+    }
+
+    // Nagłe zniknięcie w trakcie rozmowy: czekamy na powrót, rozmówca nic nie widzi.
+    if (beginResumeGrace(socket, reason)) {
+      updateStats();
+      return;
+    }
+
     endChat(socket);
     updateStats();
   });
