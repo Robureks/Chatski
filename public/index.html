@@ -7548,7 +7548,6 @@ function showPendingVoice(audioBlob,duration){
 pendingVoiceDelete.addEventListener('click',()=>{
   if(!voiceToSendBlob) return;
   clearPendingVoice();
-  showToast('🗑 Głosówka usunięta');
 });
 
 function updateSendButton(){
@@ -8440,7 +8439,6 @@ async function startVoiceRecording(){
     clearInterval(voiceTimerInterval);
     voiceTimerInterval=setInterval(updateVoiceTimer,250);
     notifyVoiceRecording(true);
-    showToast('🔴 Nagrywanie... kliknij ⏹ aby zakończyć');
   }catch(error){
     console.error('Audio Recorder start error:',error);
     notifyVoiceRecording(false);
@@ -8461,7 +8459,6 @@ async function stopVoiceRecording(){
   if(!recorder) return;
 
   try{
-    showToast('⏳ Przygotowuję głosówkę...');
     const result = await recorder.stopRecording();
 
     console.log('VOICE DEBUG result:', result);
@@ -8511,7 +8508,6 @@ async function stopVoiceRecording(){
     const duration = Number(result?.duration) || (Date.now()-voiceStartedAt);
     showPendingVoice(audioBlob,duration);
     setVoiceSendVisible(true,true);
-    showToast('🎤 Głosówka gotowa — kliknij 📤');
   }catch(error){
     console.error('Audio Recorder stop error:',error);
     clearPendingVoice();
@@ -8520,7 +8516,7 @@ async function stopVoiceRecording(){
 }
 
 async function sendVoiceMessage(audioBlob,duration){
-  if(!audioBlob || audioBlob.size===0){showToast('🎤 Najpierw nagraj głosówkę.');return false;}
+  if(!audioBlob || audioBlob.size===0){return false;}
   if(audioBlob.size>5*1024*1024){showToast('❌ Głosówka jest za duża (maks. 5 MB).');return false;}
   if(!inMatch || lockedAfterLeave || operationLocked) return false;
   if(!socket || !socket.connected){showToast('❌ Brak połączenia z serwerem.');return false;}
@@ -8533,7 +8529,6 @@ async function sendVoiceMessage(audioBlob,duration){
     const localDiv=createVoicePlayer(audioBlob,mimeType,safeDuration,socket.id);
     chat.appendChild(localDiv);
     chat.scrollTop=chat.scrollHeight;
-    showToast('🎤 Głosówka wysłana');
     return true;
   }catch(error){
     console.error('Voice send error:',error);
@@ -11259,9 +11254,19 @@ function navy(c){
    (ochrona przed przypadkowym rozłączeniem). Pierwsze kliknięcie tylko pokazuje podpowiedź. */
 (function(){
   var WINDOW_MS=800,last={},hints={
-    nextBtn:"Kliknij dwa razy, aby przejść do następnego rozmówcy",
-    disconnectBtn:"Kliknij dwa razy, aby zakończyć rozmowę"
-  };
+    nextBtn:"Kliknij dwa razy: następny rozmówca",
+    disconnectBtn:"Kliknij dwa razy: zakończ rozmowę"
+  },bar=null,timer=0;
+  /* Jedna linia na samym dole ekranu, bez emotek. */
+  function show(t){
+    if(!bar){
+      bar=document.createElement("div");bar.id="dcHint";bar.setAttribute("role","status");
+      bar.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:30001;box-sizing:border-box;padding:7px 12px calc(7px + env(safe-area-inset-bottom,0px));background:rgba(15,18,36,.96);color:#fff;-webkit-text-fill-color:#fff;border-top:1px solid rgba(255,255,255,.18);font-size:13px;line-height:1.2;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;opacity:0;transition:opacity .15s";
+      document.body.appendChild(bar);
+    }
+    bar.textContent=t;bar.style.opacity="1";
+    clearTimeout(timer);timer=setTimeout(function(){bar.style.opacity="0"},1800);
+  }
   document.addEventListener("click",function(e){
     var b=e.target&&e.target.closest?e.target.closest("#nextBtn,#disconnectBtn"):null;
     if(!b)return;
@@ -11270,7 +11275,7 @@ function navy(c){
     last={id:b.id,t:now};
     e.stopImmediatePropagation();
     e.preventDefault();
-    if(typeof window.showToast==="function")window.showToast("👆👆 "+hints[b.id]);
+    show(hints[b.id]);
   },true);
 })();
 </script>
