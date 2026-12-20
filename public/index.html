@@ -5578,6 +5578,9 @@ html body:not(.light-mode) #chatScreen#chatScreen#chatScreen#chatScreen#chatScre
 @keyframes hcRing{0%{transform:scale(.4);opacity:.9}100%{transform:scale(9);opacity:0}}
 @keyframes hcSpark{0%{transform:translate(0,0) scale(.4);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1);opacity:0}}
 @media (prefers-reduced-motion:reduce){#hourCelebrate .hc-card,#hourCelebrate .hc-icon,#hourCelebrate .hc-big{animation:none}#hourCelebrate .hc-ring,#hourCelebrate .hc-spark{display:none}}
+/* Tryb jasny: zaokrąglone obramówki GIF-ów (wysłanych i odebranych), tak jak dymki */
+html body.light-mode #chatScreen .msg.gif-message{border-radius:14px!important}
+html body.light-mode #chatScreen .msg.gif-message > img{border-radius:14px!important}
 </style>
 <style id="chatski-dark-neon-gif-avatar">
 /* Tryb ciemny: neonowa obramówka wokół GIF-ów w rozmowie (box-shadow nie zmienia rozmiaru 90x90) */
@@ -10252,6 +10255,7 @@ if(document.getElementById("startScreen") &&
  ];
  var state={messages:0,night:0,minutes:0,quick:false,emojis:0,voices:0,gifs:0,mine:0,theirs:0,played:false},nodes={},seen=new WeakSet(),activeSince=Date.now(),lastSender=null,lastAt=0,streak=0;
  var hourShown=false;
+ var HOUR_MIN=1; /* TEST: efekt po 1 minucie. Docelowo wpisz 60 (godzina). */
  window.addEventListener('chatski:game-start',function(){state.played=true;update();});
  function celebrate(){
   var old=document.getElementById('hourCelebrate');if(old)old.remove();
@@ -10276,7 +10280,7 @@ if(document.getElementById("startScreen") &&
  function reset(){state={messages:0,night:0,minutes:0,quick:false,emojis:0,voices:0,gifs:0,mine:0,theirs:0,played:false};hourShown=false;var hc=document.getElementById('hourCelebrate');if(hc)hc.remove();lastSender=null;lastAt=0;streak=0;activeSince=Date.now();seen=new WeakSet();update();}
  function scan(){Array.prototype.forEach.call(chat.querySelectorAll('.msg'),function(el){if(seen.has(el))return;seen.add(el);var sender=el.classList.contains('me')?'me':'other';state.messages++;if(sender==='me')state.mine++;else state.theirs++;if(sender==='me'){if(el.classList.contains('voice-message'))state.voices++;else if(el.classList.contains('gif-message'))state.gifs++;else state.emojis+=countEmoji(el.innerText||el.textContent||'');}var h=new Date().getHours();if(h>=22||h<6)state.night++;var now=Date.now();if(lastSender&&sender!==lastSender&&now-lastAt<=10000){streak++;if(streak>=6)state.quick=true;}else if(sender!==lastSender){streak=1;}else{streak=0;}lastSender=sender;lastAt=now;update();});}
  new MutationObserver(scan).observe(chat,{childList:true,subtree:true});
- var previousCount=0;setInterval(function(){var n=chat.querySelectorAll('.msg').length;if(n<previousCount)reset();previousCount=n;scan();var screen=document.getElementById('chatScreen');if(screen&&screen.classList.contains('active')){state.minutes=Math.floor((Date.now()-activeSince)/60000);update();if(state.minutes>=60&&!hourShown){hourShown=true;celebrate();}}else{activeSince=Date.now();state.minutes=0;hourShown=false;}},1000);
+ var previousCount=0;setInterval(function(){var n=chat.querySelectorAll('.msg').length;if(n<previousCount)reset();previousCount=n;scan();var screen=document.getElementById('chatScreen');if(screen&&screen.classList.contains('active')){state.minutes=Math.floor((Date.now()-activeSince)/60000);update();if(state.minutes>=HOUR_MIN&&!hourShown){hourShown=true;celebrate();}}else{activeSince=Date.now();state.minutes=0;hourShown=false;}},1000);
  window.resetConversationAchievements=reset;update();
 })();
 </script>
