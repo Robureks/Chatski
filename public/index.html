@@ -4982,6 +4982,12 @@ html body:not(.light-mode) #onlineBox{background:rgba(99,102,241,.14)!important;
 html body:not(.light-mode) #chatScreen .chat-header{background:linear-gradient(180deg,rgba(40,44,82,.78),rgba(26,28,56,.82))!important;border:1.5px solid rgba(129,140,248,.4)!important;border-radius:20px!important;box-shadow:0 0 18px rgba(99,102,241,.18)!important}
 html body:not(.light-mode) #chatScreen .message-area{background:linear-gradient(180deg,rgba(40,44,82,.78),rgba(26,28,56,.82))!important;border:1.5px solid rgba(129,140,248,.4)!important;border-radius:18px!important;box-shadow:0 0 18px rgba(99,102,241,.18)!important}
 html body:not(.light-mode) #chatScreen .person-avatar{background:#fff!important;border-radius:18px!important;box-shadow:0 0 14px rgba(167,139,250,.5)!important}
+/* Neonowa ramka zdjęcia profilowego rozmówcy u góry czatu */
+html body:not(.light-mode) #chatScreen#chatScreen .person-avatar{border:2px solid #c4b5fd!important;box-shadow:0 0 6px #a78bfa,0 0 14px rgba(167,139,250,.8),0 0 26px rgba(124,58,237,.55),inset 0 0 8px rgba(167,139,250,.6)!important}
+html body.light-mode #chatScreen#chatScreen#chatScreen#chatScreen#chatScreen#chatScreen .person-avatar{border:2px solid #7c3aed!important;box-shadow:0 0 6px rgba(124,58,237,.7),0 0 14px rgba(124,58,237,.4)!important}
+/* Gif w ciemnym trybie: mój gif ma tę samą neonową ramkę co mój dymek, oba gify mają równe rogi */
+html body:not(.light-mode) #chatScreen#chatScreen .msg.me.gif-message,html body:not(.light-mode) #chatScreen#chatScreen .msg.other.gif-message{box-sizing:border-box!important;border-radius:12px!important}
+html body:not(.light-mode) #chatScreen#chatScreen .msg.me.gif-message{border:1.5px solid rgba(196,181,253,.85)!important;box-shadow:0 0 8px rgba(167,139,250,.35)!important}
 html body:not(.light-mode) #msg{background:rgba(18,20,42,.85)!important;border:1.5px solid rgba(129,140,248,.35)!important;border-radius:12px!important;color:#e0e7ff!important}
 html body:not(.light-mode) #msg:empty::before{color:#aab0d8!important}
 html body:not(.light-mode) #chatScreen .conversation-achievement{border-radius:50%!important;font-size:0!important;line-height:0!important;color:rgb(var(--c))!important;-webkit-text-fill-color:transparent!important;background:rgba(var(--c),.09)!important;border:1.5px solid rgba(var(--c),.55)!important;box-shadow:none!important;opacity:.42;padding:0!important;display:inline-flex;align-items:center;justify-content:center;filter:none!important;animation:none!important}
