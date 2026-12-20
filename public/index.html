@@ -4993,8 +4993,8 @@ html body:not(.light-mode) #chatScreen .conversation-achievement[data-id="long"]
 html body:not(.light-mode) #chatScreen .conversation-achievement[data-id="time"]{--c:167,139,250;--mi:var(--m-hourglass)}
 html body:not(.light-mode) #chatScreen .conversation-achievement[data-id="night"]{--c:129,140,248;--mi:var(--m-moon)}
 html body:not(.light-mode) #chatScreen .conversation-achievement[data-id="quick"]{--c:56,189,248;--mi:var(--m-bolt)}
-html body:not(.light-mode) #chatScreen .conversation-achievement[data-id="steady"]{--c:34,211,238;--mi:var(--m-diamond)}
-html body:not(.light-mode) #chatScreen .conversation-achievement[data-id="known"]{--c:251,191,36;--mi:var(--m-trophy)}
+html body:not(.light-mode) #chatScreen .conversation-achievement[data-id="steady"]{--c:34,211,238;--mi:var(--m-smile)}
+html body:not(.light-mode) #chatScreen .conversation-achievement[data-id="known"]{--c:251,191,36;--mi:var(--m-games)}
 html body:not(.light-mode) #chatScreen .conversation-achievement[data-id="emojiMaster"]{--c:244,114,182;--mi:var(--m-cool)}
 html body:not(.light-mode) #chatScreen .conversation-achievement[data-id="voiceMaster"]{--c:192,132,252;--mi:var(--m-mic)}
 html body:not(.light-mode) #chatScreen .conversation-achievement[data-id="gifMaster"]{--c:56,189,248;--mi:var(--m-clap)}
@@ -5049,8 +5049,8 @@ html body.light-mode #chatScreen#chatScreen#chatScreen#chatScreen .conversation-
 html body.light-mode #chatScreen#chatScreen#chatScreen#chatScreen .conversation-achievement[data-id="time"]{--c:167,139,250;--mi:var(--m-hourglass)}
 html body.light-mode #chatScreen#chatScreen#chatScreen#chatScreen .conversation-achievement[data-id="night"]{--c:129,140,248;--mi:var(--m-moon)}
 html body.light-mode #chatScreen#chatScreen#chatScreen#chatScreen .conversation-achievement[data-id="quick"]{--c:56,189,248;--mi:var(--m-bolt)}
-html body.light-mode #chatScreen#chatScreen#chatScreen#chatScreen .conversation-achievement[data-id="steady"]{--c:34,211,238;--mi:var(--m-diamond)}
-html body.light-mode #chatScreen#chatScreen#chatScreen#chatScreen .conversation-achievement[data-id="known"]{--c:251,191,36;--mi:var(--m-trophy)}
+html body.light-mode #chatScreen#chatScreen#chatScreen#chatScreen .conversation-achievement[data-id="steady"]{--c:34,211,238;--mi:var(--m-smile)}
+html body.light-mode #chatScreen#chatScreen#chatScreen#chatScreen .conversation-achievement[data-id="known"]{--c:251,191,36;--mi:var(--m-games)}
 html body.light-mode #chatScreen#chatScreen#chatScreen#chatScreen .conversation-achievement[data-id="emojiMaster"]{--c:244,114,182;--mi:var(--m-cool)}
 html body.light-mode #chatScreen#chatScreen#chatScreen#chatScreen .conversation-achievement[data-id="voiceMaster"]{--c:192,132,252;--mi:var(--m-mic)}
 html body.light-mode #chatScreen#chatScreen#chatScreen#chatScreen .conversation-achievement[data-id="gifMaster"]{--c:56,189,248;--mi:var(--m-clap)}
@@ -5557,6 +5557,27 @@ html body:not(.light-mode) #chatScreen#chatScreen#chatScreen#chatScreen#chatScre
 </style>
 <style id="chatski-voice-gif-fix">
 #gifRowBtn[hidden],body.voice-pending #voiceBtn{display:none!important}
+</style>
+<style id="chatski-hour-celebration">
+#hourCelebrate{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 50%,rgba(14,10,40,.80),rgba(4,3,16,.95));animation:hcIn .45s ease-out both;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#hourCelebrate.hc-out{animation:hcOut .4s ease-in both}
+#hourCelebrate .hc-card{position:relative;z-index:2;text-align:center;padding:28px 26px;max-width:92vw;border-radius:26px;border:2px solid #22d3ee;background:rgba(14,11,36,.92);box-shadow:0 0 18px #22d3ee,0 0 46px rgba(34,211,238,.55),inset 0 0 22px rgba(34,211,238,.25);animation:hcPop .75s cubic-bezier(.2,1.4,.4,1) both,hcBorder 1.3s ease-in-out .75s infinite alternate}
+#hourCelebrate .hc-icon{font-size:56px;line-height:1;animation:hcShake .9s ease-in-out .5s 3}
+#hourCelebrate .hc-big{margin-top:10px;font-size:clamp(28px,9vw,50px);font-weight:900;letter-spacing:2px;white-space:nowrap;color:#fff;text-shadow:0 0 8px #22d3ee,0 0 22px #22d3ee,0 0 44px #f472b6;animation:hcBlink 1.6s linear .6s infinite}
+#hourCelebrate .hc-sub{margin-top:8px;font-size:clamp(15px,4.4vw,20px);font-weight:700;white-space:nowrap;color:#f5d0fe;text-shadow:0 0 10px #f472b6}
+#hourCelebrate .hc-hint{margin-top:16px;font-size:12px;color:rgba(255,255,255,.55)}
+#hourCelebrate .hc-ring{position:absolute;left:50%;top:50%;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:3px solid #f472b6;box-shadow:0 0 18px #f472b6,inset 0 0 18px #f472b6;opacity:0;animation:hcRing 2.4s ease-out .3s infinite}
+#hourCelebrate .hc-r2{border-color:#22d3ee;box-shadow:0 0 18px #22d3ee,inset 0 0 18px #22d3ee;animation-delay:1.5s}
+#hourCelebrate .hc-spark{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4px 0 0 -4px;border-radius:50%;box-shadow:0 0 10px 2px currentColor;opacity:0;animation:hcSpark 1.9s ease-out infinite}
+@keyframes hcIn{from{opacity:0}to{opacity:1}}
+@keyframes hcOut{to{opacity:0}}
+@keyframes hcPop{0%{transform:scale(.3) rotate(-6deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes hcBorder{from{border-color:#22d3ee;box-shadow:0 0 18px #22d3ee,0 0 46px rgba(34,211,238,.55),inset 0 0 22px rgba(34,211,238,.25)}to{border-color:#f472b6;box-shadow:0 0 18px #f472b6,0 0 52px rgba(244,114,182,.6),inset 0 0 22px rgba(244,114,182,.28)}}
+@keyframes hcShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-9deg)}80%{transform:rotate(6deg)}}
+@keyframes hcBlink{0%,100%{opacity:1}6%{opacity:.25}9%{opacity:1}14%{opacity:.4}17%{opacity:1}60%{opacity:1}64%{opacity:.35}67%{opacity:1}}
+@keyframes hcRing{0%{transform:scale(.4);opacity:.9}100%{transform:scale(9);opacity:0}}
+@keyframes hcSpark{0%{transform:translate(0,0) scale(.4);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1);opacity:0}}
+@media (prefers-reduced-motion:reduce){#hourCelebrate .hc-card,#hourCelebrate .hc-icon,#hourCelebrate .hc-big{animation:none}#hourCelebrate .hc-ring,#hourCelebrate .hc-spark{display:none}}
 </style>
 <style id="chatski-dark-neon-gif-avatar">
 /* Tryb ciemny: neonowa obramówka wokół GIF-ów w rozmowie (box-shadow nie zmienia rozmiaru 90x90) */
@@ -10216,20 +10237,34 @@ if(document.getElementById("startScreen") &&
  var strip=document.getElementById('conversationAchievements'),chat=document.getElementById('chat');
  if(!strip||!chat)return;
  var defs=[
-  {id:'first',icon:'👋',name:'Pierwszy kontakt',desc:'10 wiadomości',test:s=>s.messages>=10},
-  {id:'start',icon:'💬',name:'Rozmowa rozpoczęta',desc:'25 wiadomości',test:s=>s.messages>=25},
-  {id:'long',icon:'🔥',name:'Długa konwersacja',desc:'50 wiadomości',test:s=>s.messages>=50},
-  {id:'time',icon:'⏳',name:'Wspólnie spędzony czas',desc:'15 minut aktywnej rozmowy',test:s=>s.minutes>=15},
-  {id:'night',icon:'🌙',name:'Nocna rozmowa',desc:'10 wiadomości między 22:00 a 6:00',test:s=>s.night>=10},
-  {id:'quick',icon:'⚡',name:'Szybka wymiana',desc:'4 naprzemienne wiadomości w krótkim czasie',test:s=>s.quick},
-  {id:'steady',icon:'💎',name:'Wytrwałość',desc:'200 wiadomości',test:s=>s.messages>=200},
-  {id:'known',icon:'🏆',name:'Długa znajomość',desc:'500 wiadomości',test:s=>s.messages>=500},
-  {id:'emojiMaster',icon:'😎',name:'Emoji Master',desc:'Wyślij 50 emotek w wiadomościach',test:s=>s.emojis>=50},
-  {id:'voiceMaster',icon:'🎙️',name:'Voice Master',desc:'Wyślij 10 wiadomości głosowych',test:s=>s.voices>=10},
-  {id:'gifMaster',icon:'🎬',name:'GIF Master',desc:'Wyślij 50 GIF-ów',test:s=>s.gifs>=50},
-  {id:'hour',icon:'⏰',name:'Godzina razem',desc:'Rozmawiaj godzinę',test:s=>s.minutes>=60}
+  {id:'first',icon:'👋',name:'Przełamanie lodów',desc:'10 wiadomości w rozmowie',test:s=>s.messages>=10},
+  {id:'start',icon:'💬',name:'Rozkręcona rozmowa',desc:'25 wiadomości w rozmowie',test:s=>s.messages>=25},
+  {id:'long',icon:'🔥',name:'Gadu-gadu',desc:'50 wiadomości w rozmowie',test:s=>s.messages>=50},
+  {id:'time',icon:'⏳',name:'Kwadrans razem',desc:'Rozmawiacie już 15 minut',test:s=>s.minutes>=15},
+  {id:'hour',icon:'⏰',name:'Pół godziny razem',desc:'Rozmawiacie już 30 minut',test:s=>s.minutes>=30},
+  {id:'night',icon:'🌙',name:'Nocny marek',desc:'10 wiadomości między 22:00 a 6:00',test:s=>s.night>=10},
+  {id:'quick',icon:'⚡',name:'Ping-pong',desc:'6 wiadomości na zmianę, każda w ciągu 10 sekund',test:s=>s.quick},
+  {id:'emojiMaster',icon:'😎',name:'Król emotek',desc:'Wyślij 20 emotek w wiadomościach',test:s=>s.emojis>=20},
+  {id:'voiceMaster',icon:'🎙️',name:'Głos z offu',desc:'Wyślij 3 wiadomości głosowe',test:s=>s.voices>=3},
+  {id:'gifMaster',icon:'🎬',name:'GIF-owy maniak',desc:'Wyślij 10 GIF-ów',test:s=>s.gifs>=10},
+  {id:'known',icon:'🎮',name:'Gracz',desc:'Zagraj z rozmówcą w grę (pojedynek)',test:s=>s.played},
+  {id:'steady',icon:'😊',name:'Równa rozmowa',desc:'Każde z was wysłało co najmniej 10 wiadomości',test:s=>s.mine>=10&&s.theirs>=10}
  ];
- var state={messages:0,night:0,minutes:0,quick:false,emojis:0,voices:0,gifs:0},nodes={},seen=new WeakSet(),activeSince=Date.now(),lastSender=null,lastAt=0,streak=0;
+ var state={messages:0,night:0,minutes:0,quick:false,emojis:0,voices:0,gifs:0,mine:0,theirs:0,played:false},nodes={},seen=new WeakSet(),activeSince=Date.now(),lastSender=null,lastAt=0,streak=0;
+ var hourShown=false;
+ window.addEventListener('chatski:game-start',function(){state.played=true;update();});
+ function celebrate(){
+  var old=document.getElementById('hourCelebrate');if(old)old.remove();
+  var o=document.createElement('div');o.id='hourCelebrate';
+  o.innerHTML='<div class="hc-ring"></div><div class="hc-ring hc-r2"></div><div class="hc-card" role="alert"><div class="hc-icon">⏰</div><div class="hc-big">1 GODZINA!</div><div class="hc-sub">Rozmawiacie już godzinę 🎉</div><div class="hc-hint">Kliknij, aby zamknąć</div></div>';
+  var cols=['#22d3ee','#f472b6','#a78bfa','#fbbf24','#34d399'];
+  for(var i=0;i<30;i++){var s=document.createElement('span');s.className='hc-spark';var a=Math.random()*Math.PI*2,r=110+Math.random()*200;s.style.setProperty('--dx',Math.round(Math.cos(a)*r)+'px');s.style.setProperty('--dy',Math.round(Math.sin(a)*r)+'px');s.style.background=cols[i%cols.length];s.style.color=cols[i%cols.length];s.style.animationDelay=(Math.random()*.9).toFixed(2)+'s';o.appendChild(s);}
+  var closed=false;function close(){if(closed)return;closed=true;o.classList.add('hc-out');setTimeout(function(){if(o.parentNode)o.parentNode.removeChild(o);},400);}
+  o.addEventListener('click',close);
+  document.body.appendChild(o);
+  try{if(navigator.vibrate)navigator.vibrate([180,80,180,80,320]);}catch(e){}
+  setTimeout(close,9000);
+ }
  var modal=document.createElement('div');modal.className='achievement-detail-modal';modal.innerHTML='<div class="achievement-detail-card" role="dialog" aria-modal="true" aria-labelledby="achievementDetailTitle"><button type="button" class="achievement-detail-close" aria-label="Zamknij">×</button><div class="achievement-detail-icon"></div><h3 id="achievementDetailTitle"></h3><p></p></div>';document.body.appendChild(modal);
  function closeModal(){modal.classList.remove('show');}
  modal.addEventListener('click',function(e){if(e.target===modal||e.target.closest('.achievement-detail-close'))closeModal();});
@@ -10238,10 +10273,10 @@ if(document.getElementById("startScreen") &&
  function update(){defs.forEach(function(d){var yes=d.test(state),el=nodes[d.id];if(el){el.classList.toggle('unlocked',yes);el.setAttribute('aria-pressed',yes?'true':'false');el.setAttribute('data-tip',(yes?'Odblokowano: ':'Do odblokowania: ')+d.name+' — '+d.desc);}});}
  defs.forEach(function(d){var b=document.createElement('button');b.type='button';b.className='conversation-achievement';b.setAttribute('data-id',d.id);b.textContent=d.icon;b.setAttribute('aria-label',d.name);b.addEventListener('click',function(){showDetail(d);});strip.appendChild(b);nodes[d.id]=b;});
  function countEmoji(text){try{return (text.match(/\p{Extended_Pictographic}/gu)||[]).length;}catch(e){return (text.match(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu)||[]).length;}}
- function reset(){state={messages:0,night:0,minutes:0,quick:false,emojis:0,voices:0,gifs:0};lastSender=null;lastAt=0;streak=0;activeSince=Date.now();seen=new WeakSet();update();}
- function scan(){Array.prototype.forEach.call(chat.querySelectorAll('.msg'),function(el){if(seen.has(el))return;seen.add(el);var sender=el.classList.contains('me')?'me':'other';state.messages++;if(sender==='me'){if(el.classList.contains('voice-message'))state.voices++;else if(el.classList.contains('gif-message'))state.gifs++;else state.emojis+=countEmoji(el.innerText||el.textContent||'');}var h=new Date().getHours();if(h>=22||h<6)state.night++;var now=Date.now();if(lastSender&&sender!==lastSender&&now-lastAt<=10000){streak++;if(streak>=4)state.quick=true;}else if(sender!==lastSender){streak=1;}else{streak=0;}lastSender=sender;lastAt=now;update();});}
+ function reset(){state={messages:0,night:0,minutes:0,quick:false,emojis:0,voices:0,gifs:0,mine:0,theirs:0,played:false};hourShown=false;var hc=document.getElementById('hourCelebrate');if(hc)hc.remove();lastSender=null;lastAt=0;streak=0;activeSince=Date.now();seen=new WeakSet();update();}
+ function scan(){Array.prototype.forEach.call(chat.querySelectorAll('.msg'),function(el){if(seen.has(el))return;seen.add(el);var sender=el.classList.contains('me')?'me':'other';state.messages++;if(sender==='me')state.mine++;else state.theirs++;if(sender==='me'){if(el.classList.contains('voice-message'))state.voices++;else if(el.classList.contains('gif-message'))state.gifs++;else state.emojis+=countEmoji(el.innerText||el.textContent||'');}var h=new Date().getHours();if(h>=22||h<6)state.night++;var now=Date.now();if(lastSender&&sender!==lastSender&&now-lastAt<=10000){streak++;if(streak>=6)state.quick=true;}else if(sender!==lastSender){streak=1;}else{streak=0;}lastSender=sender;lastAt=now;update();});}
  new MutationObserver(scan).observe(chat,{childList:true,subtree:true});
- var previousCount=0;setInterval(function(){var n=chat.querySelectorAll('.msg').length;if(n<previousCount)reset();previousCount=n;scan();var screen=document.getElementById('chatScreen');if(screen&&screen.classList.contains('active')){state.minutes=Math.floor((Date.now()-activeSince)/60000);update();}else{activeSince=Date.now();state.minutes=0;}},1000);
+ var previousCount=0;setInterval(function(){var n=chat.querySelectorAll('.msg').length;if(n<previousCount)reset();previousCount=n;scan();var screen=document.getElementById('chatScreen');if(screen&&screen.classList.contains('active')){state.minutes=Math.floor((Date.now()-activeSince)/60000);update();if(state.minutes>=60&&!hourShown){hourShown=true;celebrate();}}else{activeSince=Date.now();state.minutes=0;hourShown=false;}},1000);
  window.resetConversationAchievements=reset;update();
 })();
 </script>
@@ -10332,7 +10367,7 @@ if(document.getElementById("startScreen") &&
     addX("nb-" + b[0], "nb", b[1], "Ramka i poświata: " + b[2], b[3]);
     addX("ni-" + b[0], "ni", b[1], "Ikona i napis: " + b[2], b[3]);
   });
-  [["first","Pierwszy kontakt"],["start","Rozmowa rozpoczęta"],["long","Długa konwersacja"],["time","Wspólny czas"],["night","Nocna rozmowa"],["quick","Szybka wymiana"],["steady","Wytrwałość"],["known","Długa znajomość"],["emojiMaster","Emoji Master"],["voiceMaster","Voice Master"],["gifMaster","GIF Master"],["hour","Godzina razem"]].forEach(function(b){
+  [["first","Przełamanie lodów"],["start","Rozkręcona rozmowa"],["long","Gadu-gadu"],["time","Kwadrans razem"],["night","Nocny marek"],["quick","Ping-pong"],["steady","Równa rozmowa"],["known","Gracz"],["emojiMaster","Król emotek"],["voiceMaster","Głos z offu"],["gifMaster","GIF-owy maniak"],["hour","Pół godziny razem"]].forEach(function(b){
     addX("nbg-" + b[0], "nbg", '#chatScreen .conversation-achievement[data-id="' + b[0] + '"]', "Odznaka: " + b[1] + " (ikona i ramka)", "chat");
   });
   [["bg-panel-bottom","Tło: Dolny panel (pole wiadomości i przyciski)","#chatScreen .message-area","chat"],
@@ -10761,7 +10796,7 @@ function incoming(k){
 }
 function start(k,me,first,seed,solo){
  if(S.cur&&S.cur.stop)S.cur.stop();
- S.wait=null;S.solo=solo?1:0;open();clear(solo?'Dino solo':GAMES[k].n);
+ S.wait=null;S.solo=solo?1:0;if(!solo)try{window.dispatchEvent(new CustomEvent('chatski:game-start'))}catch(e){}open();clear(solo?'Dino solo':GAMES[k].n);
  var st=el('div','csg-st','',B),area=el('div','',null,B),end=el('div','csg-msg',null,B);
  var c={me:me,first:first,seed:seed,area:area,
   status:function(t,mine){st.textContent=t;st.className='csg-st'+(mine?' me':'')},
