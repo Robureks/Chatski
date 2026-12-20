@@ -5558,6 +5558,18 @@ html body:not(.light-mode) #chatScreen#chatScreen#chatScreen#chatScreen#chatScre
 <style id="chatski-voice-gif-fix">
 #gifRowBtn[hidden],body.voice-pending #voiceBtn{display:none!important}
 </style>
+<style id="chatski-dark-neon-gif-avatar">
+/* Tryb ciemny: neonowa obramówka wokół GIF-ów w rozmowie (box-shadow nie zmienia rozmiaru 90x90) */
+html body:not(.light-mode) #chatScreen .msg.gif-message{
+  border-radius:14px!important;
+  box-shadow:0 0 0 1.5px rgba(196,181,253,.9),0 0 10px 1px rgba(167,139,250,.55),0 0 20px rgba(167,139,250,.30)!important;
+}
+html body:not(.light-mode) #chatScreen .msg.gif-message > img{border-radius:14px!important}
+/* Tryb ciemny: neonowa obramówka zdjęcia profilowego rozmówcy na górze rozmowy */
+html body:not(.light-mode) #chatScreen .chat-person #personAvatar{
+  box-shadow:0 0 0 2px rgba(196,181,253,.95),0 0 12px 2px rgba(167,139,250,.75),0 0 26px rgba(167,139,250,.45)!important;
+}
+</style>
 </head>
 
 <body __processed_d71fbc74-a9f9-4856-9a44-a1ae566cc9cf__="true" bis_register="W3sibWFzdGVyIjp0cnVlLCJleHRlbnNpb25JZCI6ImVwcGlvY2VtaG1ubGJoanBsY2drb2ZjaWllZ29tY29uIiwiYWRibG9ja2VyU3RhdHVzIjp7IkRJU1BMQVkiOiJlbmFibGVkIiwiRkFDRUJPT0siOiJlbmFibGVkIiwiVFdJVFRFUiI6ImVuYWJsZWQiLCJSRURESVQiOiJlbmFibGVkIiwiUElOVEVSRVNUIjoiZW5hYmxlZCIsIklOU1RBR1JBTSI6ImVuYWJsZWQiLCJUSUtUT0siOiJkaXNhYmxlZCIsIkxJTktFRElOIjoiZW5hYmxlZCIsIkNPTkZJRyI6ImRpc2FibGVkIn0sInZlcnNpb24iOiIyLjMuMCIsInNjb3JlIjoyMDMwMDB9XQ==" class="light-mode" style="">
