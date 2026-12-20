@@ -10718,17 +10718,23 @@ mem:{n:'Memory',i:'🧠',d:'Znajdź pary',f:mem},
 hunt:{n:'Znajdź emotkę',i:'🔍',d:'Kto pierwszy ją wskaże?',f:hunt},
 hang:{n:'Wisielec',i:'🔤',d:'Zgaduj hasło rozmówcy',f:hang},
 ship:{n:'Statki',i:'🚢',d:'Zatop flotę rywala',f:navy},
-dino:{n:'Dino Duel',i:'🦖',d:'Kto ucieknie dalej?',f:dino}};
+dino:{n:'Dino Duel',i:'🦖',d:'Solo albo pojedynek',f:dino,mode:1}};
 function hub(note){
  S.cur=null;S.wait=null;S.solo=0;clear();
  if(note)el('div','csg-note',note,B);
  el('div','csg-note','Wybierz grę – rozmówca dostanie zaproszenie',B);
  var g=el('div','csg-grid',null,B);
- Object.keys(GAMES).forEach(function(k){var c=el('button','csg-card','<i>'+GAMES[k].i+'</i><b>'+GAMES[k].n+'</b><span>'+GAMES[k].d+'</span>',g);c.type='button';c.onclick=function(){invite(k)}});
- el('div','csg-note','Rozmówca nieobecny? Zagraj sam',B);
- var g2=el('div','csg-grid',null,B),c2=el('button','csg-card','<i>🦖</i><b>Dino solo</b><span>Bez czekania na rozmówcę</span>',g2);c2.type='button';c2.onclick=function(){solo('dino')};
+ Object.keys(GAMES).forEach(function(k){var c=el('button','csg-card','<i>'+GAMES[k].i+'</i><b>'+GAMES[k].n+'</b><span>'+GAMES[k].d+'</span>',g);c.type='button';c.onclick=function(){if(GAMES[k].mode)choose(k);else invite(k)}});
 }
 function solo(k){S.wait=null;start(k,0,0,Math.random()*1e9|0,1)}
+function choose(k){
+ S.cur=null;S.wait=null;S.solo=0;clear(GAMES[k].n);
+ msg(GAMES[k].i,'Jak chcesz zagrać?');
+ var d=el('div','csg-msg',null,B);
+ btn(d,'🎯 Solo',function(){solo(k)});
+ btn(d,'⚔️ Pojedynek z rozmówcą',function(){invite(k)});
+ btn(d,'Wstecz',function(){hub()},1);
+}
 function invite(k){
  var so=SK();if(!so||!so.connected)return;
  S.wait=k;send('inv',{g:k});clear(GAMES[k].n);msg(GAMES[k].i,'Czekam, aż rozmówca przyjmie zaproszenie…');
