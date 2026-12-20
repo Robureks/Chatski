@@ -10255,7 +10255,7 @@ if(document.getElementById("startScreen") &&
  ];
  var state={messages:0,night:0,minutes:0,quick:false,emojis:0,voices:0,gifs:0,mine:0,theirs:0,played:false},nodes={},seen=new WeakSet(),activeSince=Date.now(),lastSender=null,lastAt=0,streak=0;
  var hourShown=false;
- var HOUR_MIN=1; /* TEST: efekt po 1 minucie. Docelowo wpisz 60 (godzina). */
+ var HOUR_MIN=60; /* minuty rozmowy, po których pojawia się efekt godziny */
  window.addEventListener('chatski:game-start',function(){state.played=true;update();});
  function celebrate(){
   var old=document.getElementById('hourCelebrate');if(old)old.remove();
@@ -10267,7 +10267,7 @@ if(document.getElementById("startScreen") &&
   o.addEventListener('click',close);
   document.body.appendChild(o);
   try{if(navigator.vibrate)navigator.vibrate([180,80,180,80,320]);}catch(e){}
-  setTimeout(close,9000);
+  setTimeout(close,3000);
  }
  var modal=document.createElement('div');modal.className='achievement-detail-modal';modal.innerHTML='<div class="achievement-detail-card" role="dialog" aria-modal="true" aria-labelledby="achievementDetailTitle"><button type="button" class="achievement-detail-close" aria-label="Zamknij">×</button><div class="achievement-detail-icon"></div><h3 id="achievementDetailTitle"></h3><p></p></div>';document.body.appendChild(modal);
  function closeModal(){modal.classList.remove('show');}
