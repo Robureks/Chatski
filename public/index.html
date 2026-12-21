@@ -9273,7 +9273,7 @@ async function fetchGifPage(reset){
   }catch(error){
     console.error("GIF error:",error);
     if(token===gifToken&&reset){
-      panel.innerHTML='<div style="grid-column:1/-1;padding:16px;text-align:center;opacity:.85;font-size:13px">😕 Nie udało się załadować GIF-ów ('+(error&&error.message?error.message:"błąd sieci")+')</div>';
+      panel.innerHTML='<div style="grid-column:1/-1;padding:16px;text-align:center;opacity:.85;font-size:13px">😕 Nie udało się załadować GIF-ów ('+(window.plError?window.plError(error&&error.message):"błąd sieci")+')</div>';
     }
   }finally{
     if(token===gifToken) gifLoading=false;
@@ -11249,6 +11249,36 @@ function navy(c){
 })();
 </script>
 
+<script id="chatski-pl-toasts">
+/* Wszystkie powiadomienia po polsku. Surowe angielskie błędy z przeglądarki, wtyczki
+   nagrywania i GIPHY są zamieniane na polski opis, zanim trafią na ekran. */
+(function(){
+  var PL=/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/;
+  var EN=/\b(the|to|of|and|failed|fail|unable|error|request(ed)?|permission|denied|not|cannot|could|invalid|device|record(ing|er)?|voice|microphone|network|timeout|stop|start|acquire|initiali[sz]e|media|http|fetch|load|unknown|allowed|found|socket|connection|something|went|wrong|happened|unexpected|try|again|please|invalid|failed)\b/i;
+  var MAP=[
+    [/permission|denied|not.?allowed|security/i,"Brak dostępu do mikrofonu. Zezwól aplikacji na użycie mikrofonu w ustawieniach."],
+    [/notfound|device not found|no (audio|microphone)|requested device/i,"Nie znaleziono mikrofonu."],
+    [/notreadable|in use|busy|could not start|track/i,"Mikrofon jest zajęty przez inną aplikację."],
+    [/acquire microphone/i,"Nie udało się uruchomić mikrofonu."],
+    [/mediarecorder|recorder|initiali[sz]e|recording/i,"Nie udało się nagrać głosówki."],
+    [/http\s*429|too many|rate/i,"Zbyt wiele zapytań. Spróbuj za chwilę."],
+    [/network|failed to fetch|fetch|timeout|offline|connection|socket|http\s*\d+|load failed/i,"Błąd połączenia. Spróbuj ponownie."],
+    [/gif|image|file|read/i,"Nie udało się odczytać pliku."]
+  ];
+  function isEnglish(t){return !PL.test(t)&&/[A-Za-z]{3,}/.test(t)&&EN.test(t);}
+  function toPolish(t){for(var i=0;i<MAP.length;i++)if(MAP[i][0].test(t))return MAP[i][1];return "Wystąpił błąd. Spróbuj ponownie.";}
+  /* Dla miejsc, które same składają tekst błędu. */
+  window.plError=function(msg){var t=String(msg||"").trim();if(!t)return "błąd sieci";return isEnglish(t)?toPolish(t):t;};
+  var orig=window.showToast;
+  if(typeof orig!=="function")return;
+  window.showToast=function(text){
+    var raw=String(text==null?"":text),m=raw.match(/^([^\p{L}\p{N}]*)([\s\S]*)$/u),pre=m?m[1]:"",core=m?m[2]:raw;
+    if(/^\u2139/.test(raw.trim()))return; /* techniczne podpowiedzi diagnostyczne */
+    if(isEnglish(core))raw=pre+toPolish(core);
+    return orig.call(this,raw);
+  };
+})();
+</script>
 <script id="chatski-double-click-confirm">
 /* „Następny rozmówca” i „Zakończ rozmowę” wymagają szybkiego podwójnego kliknięcia
    (ochrona przed przypadkowym rozłączeniem). Pierwsze kliknięcie tylko pokazuje podpowiedź. */
