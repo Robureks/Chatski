@@ -198,7 +198,10 @@ const io = new Server(server, {
   allowRequest: (req, callback) => {
     callback(null, originAllowed(req.headers.origin, req.headers.host));
   },
-  maxHttpBufferSize: 6 * 1024 * 1024
+  maxHttpBufferSize: 6 * 1024 * 1024,
+  // Zerwane łącze wykrywamy w ok. 15 s (domyślnie trwało to dłużej).
+  pingInterval: 5000,
+  pingTimeout: 10000
 });
 
 // ==============================================
@@ -435,7 +438,7 @@ const waitingUsers = new Map();
 // Powrót po nagłym rozłączeniu (zamknięta przeglądarka, utrata sieci).
 // clientId -> { room, partnerSocketId, profile, queue, queueBytes, timer }
 const pendingResume = new Map();
-const RESUME_GRACE_MS = 30 * 1000;
+const RESUME_GRACE_MS = 10 * 1000;
 const RESUME_QUEUE_MAX = 50;
 const RESUME_QUEUE_BYTES = 8 * 1024 * 1024;
 
@@ -687,6 +690,8 @@ function beginResumeGrace(socket, reason) {
 
   partner.data.pendingPartnerKey = d.clientId;
 
+  partner.emit("activity-status", { afk: true });
+
   removeFromQueue(socket);
   d.state = "idle";
   d.room = null;
@@ -812,6 +817,7 @@ function tryResumeSession(socket) {
   partner.data.pendingPartnerKey = null;
 
   socket.join(room);
+  partner.emit("activity-status", { afk: false });
 
   socket.emit("connection-restored", {
     partnerId: partner.id,
@@ -1054,6 +1060,16 @@ io.on("connection", socket => {
     } catch (error) {
       console.error("BŁĄD ZAPISU BLOKADY:", error);
     }
+  });
+
+  socket.on("activity-status", data => {
+    if (socket.data.state !== "matched" || !socket.data.room || !data) return;
+    socket.to(socket.data.room).emit("activity-status", { afk: data.afk === true });
+  });
+
+  // Klient pokazuje czat, którego serwer już nie zna (np. po restarcie): zamykamy go.
+  socket.on("chat-check", () => {
+    if (socket.data.state === "idle") socket.emit("partner-left");
   });
 
   socket.on("manual-disconnect", () => {

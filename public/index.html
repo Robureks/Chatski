@@ -4167,6 +4167,8 @@ body.light-mode #chatScreen .chat-header-right > .theme-toggle {
 }
 </style>
 <style id="chatski-afk-light-visibility">
+#chatScreen #status.afk-status{animation:afk-pulse 1.2s ease-in-out infinite}
+@keyframes afk-pulse{50%{opacity:.35;transform:scale(1.06)}}
 body.light-mode #chatScreen #status.afk-status {
   color: #7c2d12 !important;
   background: #ffedd5 !important;
@@ -10092,7 +10094,7 @@ if(document.getElementById("startScreen") &&
       }
       statusEl.classList.add("afk-status");
       statusEl.style.display = "inline-flex";
-      statusTextEl.textContent = "Zaraz wracam...";
+      statusTextEl.textContent = "Zaraz wraca...";
       var dot = statusEl.querySelector(".status-dot");
       if (dot) dot.style.background = "#f59e0b";
       statusEl.style.background = "rgba(245,158,11,.10)";
@@ -10126,8 +10128,16 @@ if(document.getElementById("startScreen") &&
       showRemoteAfk(false);
     });
 
+    function checkChat() {
+      var input = document.getElementById("msg");
+      if (input && input.disabled === false) socket.emit("chat-check");
+    }
     socket.on("connect", function () {
+      checkChat();
       if (isLocallyAfk && chatIsVisible()) sendAfk(true);
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) checkChat();
     });
   }
 
