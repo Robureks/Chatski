@@ -1,0 +1,134 @@
+(function () {
+  const socket = window.getChatSocket && window.getChatSocket();
+  const screen = document.getElementById("chatScreen");
+  if (!socket || !screen) return;
+
+  const css = document.createElement("style");
+  css.textContent = `
+  #qzBtn{position:absolute;right:14px;bottom:96px;z-index:40;border:0;border-radius:99px;padding:11px 18px;font:800 15px system-ui;color:#1b0b33;background:#ffd60a;box-shadow:0 4px 0 #c77d00;cursor:pointer}
+  #qz{position:fixed;inset:0;z-index:100000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;background:#3a0ca3;color:#fff;font-family:system-ui;text-align:center;overflow:auto}
+  #qz.on{display:flex}
+  #qz .sc{display:flex;gap:12px;font-weight:800;font-size:14px}
+  #qz .sc div{padding:8px 22px;border-radius:14px;background:#f72585;min-width:90px}
+  #qz .sc div+div{background:#0077b6}
+  #qz .sc b{display:block;font-size:36px}
+  #qz .bar{width:min(420px,100%);height:12px;border-radius:9px;background:#0004;overflow:hidden}
+  #qz .bar i{display:block;height:100%;background:#ffd60a;transform-origin:left}
+  #qz h2{margin:0;font-size:clamp(22px,6vw,34px);max-width:520px;color:#fff}
+  #qz .an{display:grid;gap:12px;width:min(420px,100%)}
+  #qz .an button{border:0;border-radius:18px;padding:18px;font:800 19px system-ui;color:#fff;cursor:pointer;box-shadow:0 6px 0 #0005}
+  #qz .an button:nth-child(1){background:#e5383b}#qz .an button:nth-child(2){background:#1565c0}#qz .an button:nth-child(3){background:#9d4edd}
+  #qz .an button:active{transform:translateY(5px);box-shadow:0 1px 0 #0005}
+  #qz .an button.ok{background:#15803d;outline:5px solid #fff;animation:qzPop .4s}
+  #qz .an button.bad{animation:qzShake .4s;filter:grayscale(.7)}
+  #qz .an button:disabled{cursor:default}
+  #qz .msg{font-weight:900;font-size:26px;min-height:34px;animation:qzPop .4s}
+  #qz .x{background:none;border:2px solid #fff8;color:#fff;border-radius:99px;padding:8px 18px;cursor:pointer}
+  #qz .go{border:0;border-radius:99px;padding:14px 30px;font:800 18px system-ui;background:#ffd60a;color:#1b0b33;cursor:pointer}
+  .qzC{position:fixed;top:-12px;width:10px;height:16px;z-index:100001;pointer-events:none;animation:qzFall 1.6s ease-in forwards}
+  @keyframes qzPop{50%{transform:scale(1.12)}}
+  @keyframes qzShake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+  @keyframes qzFall{to{transform:translateY(105vh) rotate(720deg)}}
+  @media (prefers-reduced-motion:reduce){#qz *{animation:none!important}.qzC{display:none}}`;
+  document.head.append(css);
+
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const btn = el("button", "", "⚡ Quiz"); btn.id = "qzBtn"; btn.type = "button";
+  screen.append(btn);
+  const box = el("div"); box.id = "qz"; box.setAttribute("role", "dialog");
+  document.body.append(box);
+
+  const myId = () => (socket.auth && socket.auth.clientId) || null;
+  let score = {}, qid = 0, streak = 0, ac;
+
+  function beep(...notes) {
+    try {
+      ac = ac || new AudioContext();
+      notes.forEach((f, i) => {
+        const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .09;
+        o.type = "square"; o.frequency.value = f; g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.001, t + .15);
+        o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .16);
+      });
+    } catch {}
+  }
+  function confetti(n) {
+    for (let i = 0; i < n; i++) {
+      const c = el("i", "qzC");
+      c.style.left = Math.random() * 100 + "vw";
+      c.style.background = `hsl(${Math.random() * 360} 95% 60%)`;
+      c.style.animationDelay = Math.random() * .4 + "s";
+      document.body.append(c); setTimeout(() => c.remove(), 2200);
+    }
+  }
+  function show(...nodes) {
+    const x = el("button", "x", "Zakończ quiz");
+    x.onclick = () => { socket.emit("quiz:quit"); close(); };
+    box.replaceChildren(...nodes, x); box.classList.add("on");
+  }
+  const close = () => { box.classList.remove("on"); btn.textContent = "⚡ Quiz"; };
+  function scores() {
+    const s = el("div", "sc");
+    const other = Object.keys(score).find(k => k !== myId());
+    [["Ty", score[myId()]], ["Rywal", score[other]]].forEach(([n, v]) => {
+      const d = el("div", "", n); d.append(el("b", "", v || 0)); s.append(d);
+    });
+    return s;
+  }
+
+  btn.onclick = () => { beep(523); btn.textContent = "Czekam na rywala…"; socket.emit("quiz:invite"); };
+
+  socket.on("quiz:invited", () => {
+    const go = el("button", "go", "Gramy!");
+    go.onclick = () => { beep(523, 784); socket.emit("quiz:accept"); };
+    show(el("h2", "", "Rywal wyzywa Cię na quiz"), el("p", "", "Kto pierwszy kliknie, ten ryzykuje. Zła odpowiedź daje punkt przeciwnikowi."), go);
+    beep(660, 880);
+  });
+  socket.on("quiz:start", d => {
+    score = d.score; streak = 0;
+    const m = el("div", "msg", "3");
+    show(el("h2", "", `Gramy do ${d.target} punktów`), m);
+    ["3", "2", "1"].forEach((t, i) => setTimeout(() => { m.textContent = t; beep(440 + i * 110); }, i * 750));
+  });
+  socket.on("quiz:question", q => {
+    qid = q.id;
+    const bar = el("div", "bar"), fill = el("i"); bar.append(fill);
+    const list = el("div", "an");
+    q.answers.forEach((a, i) => {
+      const b = el("button", "", "ABC"[i] + ".  " + a); b.type = "button";
+      b.onclick = () => { list.querySelectorAll("button").forEach(x => x.disabled = true); socket.emit("quiz:answer", { id: qid, choice: i }); };
+      list.append(b);
+    });
+    show(scores(), bar, el("h2", "", q.text), list, el("div", "msg"));
+    fill.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], { duration: q.time, fill: "forwards" });
+    beep(880);
+  });
+  socket.on("quiz:result", r => {
+    score = r.score;
+    const buttons = box.querySelectorAll(".an button"), msg = box.querySelector(".msg");
+    if (!msg) return;
+    buttons.forEach(b => b.disabled = true);
+    buttons[r.correct]?.classList.add("ok");
+    if (r.choice !== null && r.choice !== r.correct) buttons[r.choice]?.classList.add("bad");
+    box.querySelector(".bar i")?.getAnimations().forEach(a => a.pause());
+    box.querySelector(".sc").replaceWith(scores());
+    const mine = r.point === myId(), iClicked = r.by === myId();
+    streak = mine ? streak + 1 : 0;
+    if (r.point === null) msg.textContent = "⏰ Czas minął!";
+    else if (mine) {
+      msg.textContent = (iClicked ? "⚡ Byłeś pierwszy! +1" : "🎁 Rywal spudłował! +1") + (streak > 1 ? `  🔥 x${streak}` : "");
+      beep(523, 659, 784, 1047); confetti(30 + streak * 10); navigator.vibrate?.(60);
+    } else {
+      msg.textContent = iClicked ? "💥 Pudło! Punkt dla rywala" : "😤 Rywal był szybszy";
+      beep(300, 180); navigator.vibrate?.([40, 40, 40]);
+    }
+    if (r.winner) setTimeout(() => {
+      const again = el("button", "go", "Rewanż");
+      again.onclick = () => { again.textContent = "Czekam na rywala…"; socket.emit("quiz:invite"); };
+      const won = r.winner === myId();
+      show(scores(), el("h2", "", won ? "🏆 Wygrywasz!" : "Tym razem wygrywa rywal"), again);
+      btn.textContent = "⚡ Quiz";
+      if (won) { confetti(150); beep(523, 659, 784, 1047, 784, 1047); }
+    }, 1500);
+  });
+  ["quiz:closed", "partner-left", "matched", "disconnect"].forEach(e => socket.on(e, close));
+})();

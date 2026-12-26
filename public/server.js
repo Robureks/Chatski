@@ -407,10 +407,11 @@ mountLegal(app);
 // server.js leży w public/, więc bez tej blokady kod serwera i dane (baza, zgłoszenia, blokady)
 // byłyby do pobrania przez HTTP.
 const PRIVATE_FILE_RE =
-  /^\/(server\.js|db\.js|admin\.js|legal\.js|kolory-server\.js|bot\.js|colors\.json|data(\/|$)|[^/]*\.db(-wal|-shm)?$)/i;
+  /^\/(server\.js|db\.js|admin\.js|legal\.js|kolory-server\.js|quiz-server\.js|bot\.js|colors\.json|data(\/|$)|[^/]*\.db(-wal|-shm)?$)/i;
 app.use((req, res, next) => {
   let p;
   try { p = decodeURIComponent(req.path); } catch { return res.sendStatus(400); }
+  p = path.posix.normalize(p.replace(/\\/g, "/").replace(/\/+/g, "/"));
   if (PRIVATE_FILE_RE.test(p)) return res.sendStatus(404);
   next();
 });
@@ -897,6 +898,7 @@ io.on("connection", socket => {
   console.log(`CONNECT: ${socket.id} | online=${io.sockets.sockets.size}`);
 
   tryResumeSession(socket);
+  require("./quiz-server")(io, socket);
 
   // Nowy klient dostaje aktualne liczniki od razu.
   socket.emit("online", io.sockets.sockets.size);
