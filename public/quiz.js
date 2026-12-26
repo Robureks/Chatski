@@ -13,6 +13,7 @@
   #qz .sc div{padding:6px 16px;border-radius:14px;background:#f72585;min-width:90px}
   #qz .sc div+div{background:#0077b6}
   #qz .sc b{display:block;font-size:24px}
+  #qz .tally{font-weight:700;background:#0004;border-radius:10px;padding:8px 14px}#qz .tally[hidden]{display:none}
   #qz .bar{width:100%;height:8px;border-radius:9px;background:#0004;overflow:hidden}
   #qz .bar i{display:block;height:100%;background:#ffd60a;transform-origin:left}
   #qz h2{margin:0;font-size:19px;color:#fff}
@@ -39,7 +40,7 @@
   document.body.append(box);
 
   const myId = () => (socket.auth && socket.auth.clientId) || null;
-  let score = {}, qid = 0, streak = 0, ac;
+  let score = {}, qid = 0, streak = 0, ac, wins = {}, showWins = false;
 
   function beep(...notes) {
     try {
@@ -69,9 +70,13 @@
     x.title = "Zakończ quiz"; x.setAttribute("aria-label", "Zakończ quiz");
     min.onclick = () => { mini = true; box.classList.remove("on"); };
     x.onclick = () => { socket.emit("quiz:quit"); close(); };
-    top.append(el("b", "", "❓ Quiz"), min, x);
+    const cup = el("button", "", "🏆"), tally = el("div", "tally");
+    cup.type = "button"; cup.title = "Wygrane mecze"; cup.setAttribute("aria-label", "Wygrane mecze");
+    tally.hidden = !showWins; fillWins(tally);
+    cup.onclick = () => { showWins = !showWins; tally.hidden = !showWins; };
+    top.append(el("b", "", "❓ Quiz"), cup, min, x);
     const card = el("div", "card");
-    card.append(top, ...nodes);
+    card.append(top, tally, ...nodes);
     box.replaceChildren(card); active = true;
     if (mini) gamesBtn()?.classList.add("csg-ping"); else box.classList.add("on");
   }
@@ -82,6 +87,10 @@
     e.stopPropagation();
     mini = false; box.classList.add("on"); gamesBtn().classList.remove("csg-ping");
   }, true);
+  function fillWins(node) {
+    const other = Object.keys(wins).find(k => k !== myId());
+    node.textContent = `Wygrane mecze: Ty ${wins[myId()] || 0} · Rywal ${wins[other] || 0}`;
+  }
   function scores() {
     const s = el("div", "sc");
     const other = Object.keys(score).find(k => k !== myId());
@@ -101,11 +110,11 @@
     mini = false;
     const go = el("button", "go", "Gramy!");
     go.onclick = () => { beep(523, 784); socket.emit("quiz:accept"); };
-    show(el("h2", "", "Rywal wyzywa Cię na quiz"), el("p", "", "Kto pierwszy kliknie, ten ryzykuje. Zła odpowiedź daje punkt przeciwnikowi."), go);
+    show(el("h2", "", "Rywal wyzywa Cię na quiz"), el("p", "", "Kto pierwszy kliknie, ten dostaje punkt. Zła odpowiedź daje punkt przeciwnikowi."), go);
     beep(660, 880);
   });
   socket.on("quiz:start", d => {
-    score = d.score; streak = 0;
+    score = d.score; wins = d.wins || {}; streak = 0;
     const m = el("div", "msg", "3");
     show(el("h2", "", `Gramy do ${d.target} punktów`), m);
     ["3", "2", "1"].forEach((t, i) => setTimeout(() => { m.textContent = t; beep(440 + i * 110); }, i * 750));
@@ -124,7 +133,8 @@
     beep(880);
   });
   socket.on("quiz:result", r => {
-    score = r.score;
+    score = r.score; wins = r.wins || wins;
+    const tally = box.querySelector(".tally"); if (tally) fillWins(tally);
     const buttons = box.querySelectorAll(".an button"), msg = box.querySelector(".msg");
     if (!msg) return;
     buttons.forEach(b => b.disabled = true);

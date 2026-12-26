@@ -1,6 +1,6 @@
 // Quiz 1 na 1. Serwer losuje pytania i liczy punkty; klient nie zna odpowiedzi przed kliknięciem.
 const crypto = require("crypto");
-const WIN = 7, TIME = 10000;
+const WIN = 7, TIME = 7000;
 // [pytanie, DOBRA, zła, zła]
 const Q = [
   ["Stolica Australii?","Canberra","Sydney","Melbourne"],["Ile nóg ma pająk?","8","6","10"],
@@ -200,7 +200,20 @@ const Q = [
   ["Jaka waluta obowiązuje w Szwajcarii?", "Frank", "Euro", "Korona"],
   ["Który język ma najwięcej rodzimych użytkowników?", "Chiński mandaryński", "Angielski", "Hindi"]
 ];
+const ALL = [...Q, ...require("./quiz-questions")];
 const games = new Map(); // room -> gra
+const seen = new Map(); // clientId -> pytania już zadane tej osobie
+const wins = new Map(); // para graczy -> { clientId: wygrane mecze }
+const seenOf = id => seen.get(id) || seen.set(id, new Set()).get(id);
+const winsOf = players => { const k = [...players].sort().join("|"); return wins.get(k) || wins.set(k, {}).get(k); };
+function draw(players) {
+  const sets = players.map(seenOf);
+  let free = ALL.filter(q => !sets.some(s => s.has(q[0])));
+  if (!free.length) { sets.forEach(s => s.clear()); free = ALL; }
+  const q = free[crypto.randomInt(free.length)];
+  sets.forEach(s => s.add(q[0]));
+  return q;
+}
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 module.exports = function quiz(io, socket) {
@@ -212,8 +225,7 @@ module.exports = function quiz(io, socket) {
   function later(g, ms, fn) { clearTimeout(g.timer); g.timer = setTimeout(() => alive(g.room) ? fn() : stop(g.room), ms); }
 
   function ask(g) {
-    if (!g.deck.length) g.deck = shuffle([...Q]);
-    const [text, ...opts] = g.deck.pop();
+    const [text, ...opts] = draw(g.players);
     const answers = shuffle([...opts]);
     g.cur = { id: ++g.n, correct: answers.indexOf(opts[0]) };
     g.open = true;
@@ -229,7 +241,9 @@ module.exports = function quiz(io, socket) {
       g.score[point]++;
     }
     const winner = point && g.score[point] >= WIN ? point : null;
-    io.to(g.room).emit("quiz:result", { correct: g.cur.correct, choice, by, point, score: g.score, winner });
+    const w = winsOf(g.players);
+    if (winner) w[winner] = (w[winner] || 0) + 1;
+    io.to(g.room).emit("quiz:result", { correct: g.cur.correct, choice, by, point, score: g.score, winner, wins: w });
     if (winner) later(g, 100, () => stop(g.room));
     else later(g, 2200, () => ask(g));
   }
@@ -251,9 +265,9 @@ module.exports = function quiz(io, socket) {
 
   function start(r, other) {
     const players = [other, me()];
-    const g = { room: r, players, score: { [players[0]]: 0, [players[1]]: 0 }, deck: [], n: 0 };
+    const g = { room: r, players, score: { [players[0]]: 0, [players[1]]: 0 }, n: 0 };
     games.set(r, g);
-    io.to(r).emit("quiz:start", { target: WIN, score: g.score });
+    io.to(r).emit("quiz:start", { target: WIN, score: g.score, wins: winsOf(players) });
     later(g, 2400, () => ask(g));
   }
 
