@@ -5,7 +5,6 @@
 
   const css = document.createElement("style");
   css.textContent = `
-  #qzBtn{position:absolute;right:14px;bottom:96px;z-index:40;border:0;border-radius:99px;padding:11px 18px;font:800 15px system-ui;color:#1b0b33;background:#ffd60a;box-shadow:0 4px 0 #c77d00;cursor:pointer}
   #qz{position:fixed;inset:0;z-index:100000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;background:#3a0ca3;color:#fff;font-family:system-ui;text-align:center;overflow:auto}
   #qz.on{display:flex}
   #qz .sc{display:flex;gap:12px;font-weight:800;font-size:14px}
@@ -33,8 +32,6 @@
   document.head.append(css);
 
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  const btn = el("button", "", "⚡ Quiz"); btn.id = "qzBtn"; btn.type = "button";
-  screen.append(btn);
   const box = el("div"); box.id = "qz"; box.setAttribute("role", "dialog");
   document.body.append(box);
 
@@ -65,7 +62,7 @@
     x.onclick = () => { socket.emit("quiz:quit"); close(); };
     box.replaceChildren(...nodes, x); box.classList.add("on");
   }
-  const close = () => { box.classList.remove("on"); btn.textContent = "⚡ Quiz"; };
+  const close = () => box.classList.remove("on");
   function scores() {
     const s = el("div", "sc");
     const other = Object.keys(score).find(k => k !== myId());
@@ -75,8 +72,12 @@
     return s;
   }
 
-  btn.onclick = () => { beep(523); btn.textContent = "Czekam na rywala…"; socket.emit("quiz:invite"); };
-
+  window.ChatskiQuiz = { invite() {
+    if (!socket.connected) return;
+    beep(523);
+    show(el("h2", "", "Czekam, aż rozmówca przyjmie zaproszenie…"));
+    socket.emit("quiz:invite");
+  } };
   socket.on("quiz:invited", () => {
     const go = el("button", "go", "Gramy!");
     go.onclick = () => { beep(523, 784); socket.emit("quiz:accept"); };
@@ -126,7 +127,6 @@
       again.onclick = () => { again.textContent = "Czekam na rywala…"; socket.emit("quiz:invite"); };
       const won = r.winner === myId();
       show(scores(), el("h2", "", won ? "🏆 Wygrywasz!" : "Tym razem wygrywa rywal"), again);
-      btn.textContent = "⚡ Quiz";
       if (won) { confetti(150); beep(523, 659, 784, 1047, 784, 1047); }
     }, 1500);
   });

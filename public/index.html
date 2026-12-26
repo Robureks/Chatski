@@ -10779,6 +10779,7 @@ function hub(note){
  el('div','csg-note','Wybierz grę – rozmówca dostanie zaproszenie',B);
  var g=el('div','csg-grid',null,B);
  Object.keys(GAMES).forEach(function(k){var c=el('button','csg-card','<i>'+GAMES[k].i+'</i><b>'+GAMES[k].n+'</b><span>'+GAMES[k].d+'</span>',g);c.type='button';c.onclick=function(){if(GAMES[k].mode)choose(k);else invite(k)}});
+ var q=el('button','csg-card','<i>❓</i><b>Quiz</b><span>Kto pierwszy, ten lepszy</span>',g);q.type='button';q.onclick=function(){if(window.ChatskiQuiz){close();window.ChatskiQuiz.invite()}};
 }
 function solo(k){S.wait=null;start(k,0,0,Math.random()*1e9|0,1)}
 function choose(k){
