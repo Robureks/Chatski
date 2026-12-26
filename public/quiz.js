@@ -5,23 +5,25 @@
 
   const css = document.createElement("style");
   css.textContent = `
-  #qz{position:fixed;inset:0;z-index:100000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;background:#3a0ca3;color:#fff;font-family:system-ui;text-align:center;overflow:auto}
+  #qz{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(5,8,16,.7);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
   #qz.on{display:flex}
+  #qz .card{box-sizing:border-box;width:100%;max-width:420px;max-height:92vh;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px;border-radius:26px;background:#3a0ca3;color:#fff;font-family:system-ui;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  #qz .card>*{flex-shrink:0}
   #qz .sc{display:flex;gap:12px;font-weight:800;font-size:14px}
-  #qz .sc div{padding:8px 22px;border-radius:14px;background:#f72585;min-width:90px}
+  #qz .sc div{padding:6px 16px;border-radius:14px;background:#f72585;min-width:90px}
   #qz .sc div+div{background:#0077b6}
-  #qz .sc b{display:block;font-size:36px}
-  #qz .bar{width:min(420px,100%);height:12px;border-radius:9px;background:#0004;overflow:hidden}
+  #qz .sc b{display:block;font-size:24px}
+  #qz .bar{width:100%;height:8px;border-radius:9px;background:#0004;overflow:hidden}
   #qz .bar i{display:block;height:100%;background:#ffd60a;transform-origin:left}
-  #qz h2{margin:0;font-size:clamp(22px,6vw,34px);max-width:520px;color:#fff}
-  #qz .an{display:grid;gap:12px;width:min(420px,100%)}
-  #qz .an button{border:0;border-radius:18px;padding:18px;font:800 19px system-ui;color:#fff;cursor:pointer;box-shadow:0 6px 0 #0005}
+  #qz h2{margin:0;font-size:19px;color:#fff}
+  #qz .an{display:grid;gap:9px;width:100%}
+  #qz .an button{border:0;border-radius:14px;padding:12px;font:800 16px system-ui;color:#fff;cursor:pointer;box-shadow:0 6px 0 #0005}
   #qz .an button:nth-child(1){background:#e5383b}#qz .an button:nth-child(2){background:#1565c0}#qz .an button:nth-child(3){background:#9d4edd}
   #qz .an button:active{transform:translateY(5px);box-shadow:0 1px 0 #0005}
   #qz .an button.ok{background:#15803d;outline:5px solid #fff;animation:qzPop .4s}
   #qz .an button.bad{animation:qzShake .4s;filter:grayscale(.7)}
   #qz .an button:disabled{cursor:default}
-  #qz .msg{font-weight:900;font-size:26px;min-height:34px;animation:qzPop .4s}
+  #qz .msg{font-weight:900;font-size:18px;min-height:24px;animation:qzPop .4s}
   #qz .x{background:none;border:2px solid #fff8;color:#fff;border-radius:99px;padding:8px 18px;cursor:pointer}
   #qz .go{border:0;border-radius:99px;padding:14px 30px;font:800 18px system-ui;background:#ffd60a;color:#1b0b33;cursor:pointer}
   .qzC{position:fixed;top:-12px;width:10px;height:16px;z-index:100001;pointer-events:none;animation:qzFall 1.6s ease-in forwards}
@@ -60,7 +62,9 @@
   function show(...nodes) {
     const x = el("button", "x", "Zakończ quiz");
     x.onclick = () => { socket.emit("quiz:quit"); close(); };
-    box.replaceChildren(...nodes, x); box.classList.add("on");
+    const card = el("div", "card");
+    card.append(...nodes, x);
+    box.replaceChildren(card); box.classList.add("on");
   }
   const close = () => box.classList.remove("on");
   function scores() {
