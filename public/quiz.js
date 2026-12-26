@@ -24,7 +24,8 @@
   #qz .an button.bad{animation:qzShake .4s;filter:grayscale(.7)}
   #qz .an button:disabled{cursor:default}
   #qz .msg{font-weight:900;font-size:18px;min-height:24px;animation:qzPop .4s}
-  #qz .x{background:none;border:2px solid #fff8;color:#fff;border-radius:99px;padding:8px 18px;cursor:pointer}
+  #qz .top{align-self:stretch;display:flex;align-items:center;gap:8px}#qz .top b{margin-right:auto;font-size:19px}
+  #qz .top button{width:34px;height:34px;border-radius:11px;border:1px solid #fff5;background:#fff2;color:#fff;font-size:16px;cursor:pointer}
   #qz .go{border:0;border-radius:99px;padding:14px 30px;font:800 18px system-ui;background:#ffd60a;color:#1b0b33;cursor:pointer}
   .qzC{position:fixed;top:-12px;width:10px;height:16px;z-index:100001;pointer-events:none;animation:qzFall 1.6s ease-in forwards}
   @keyframes qzPop{50%{transform:scale(1.12)}}
@@ -59,14 +60,28 @@
       document.body.append(c); setTimeout(() => c.remove(), 2200);
     }
   }
+  let active = false, mini = false; // mini = quiz trwa, ale okno jest schowane
+  const gamesBtn = () => document.getElementById("gamesBtn");
   function show(...nodes) {
-    const x = el("button", "x", "Zakończ quiz");
+    const top = el("div", "top"), min = el("button", "", "—"), x = el("button", "", "✕");
+    min.type = x.type = "button";
+    min.title = "Zminimalizuj"; min.setAttribute("aria-label", "Zminimalizuj");
+    x.title = "Zakończ quiz"; x.setAttribute("aria-label", "Zakończ quiz");
+    min.onclick = () => { mini = true; box.classList.remove("on"); };
     x.onclick = () => { socket.emit("quiz:quit"); close(); };
+    top.append(el("b", "", "❓ Quiz"), min, x);
     const card = el("div", "card");
-    card.append(...nodes, x);
-    box.replaceChildren(card); box.classList.add("on");
+    card.append(top, ...nodes);
+    box.replaceChildren(card); active = true;
+    if (mini) gamesBtn()?.classList.add("csg-ping"); else box.classList.add("on");
   }
-  const close = () => box.classList.remove("on");
+  function close() { active = mini = false; box.classList.remove("on"); gamesBtn()?.classList.remove("csg-ping"); }
+  // Przycisk gier przywraca zminimalizowany quiz (zamiast otwierać listę gier).
+  document.addEventListener("click", e => {
+    if (!active || !mini || !e.target.closest?.("#gamesBtn")) return;
+    e.stopPropagation();
+    mini = false; box.classList.add("on"); gamesBtn().classList.remove("csg-ping");
+  }, true);
   function scores() {
     const s = el("div", "sc");
     const other = Object.keys(score).find(k => k !== myId());
@@ -78,11 +93,12 @@
 
   window.ChatskiQuiz = { invite() {
     if (!socket.connected) return;
-    beep(523);
+    beep(523); mini = false;
     show(el("h2", "", "Czekam, aż rozmówca przyjmie zaproszenie…"));
     socket.emit("quiz:invite");
   } };
   socket.on("quiz:invited", () => {
+    mini = false;
     const go = el("button", "go", "Gramy!");
     go.onclick = () => { beep(523, 784); socket.emit("quiz:accept"); };
     show(el("h2", "", "Rywal wyzywa Cię na quiz"), el("p", "", "Kto pierwszy kliknie, ten ryzykuje. Zła odpowiedź daje punkt przeciwnikowi."), go);
