@@ -122,8 +122,9 @@
     "input[type=text]{width:84px;padding:5px 6px;border:1px solid #4b5563;border-radius:6px;background:#1f2937}" +
     ".catch{position:fixed;inset:0;cursor:crosshair;pointer-events:auto}" +
     ".mark{position:fixed;border:2px dashed #fbbf24;border-radius:6px;pointer-events:none}" +
-    ".bar{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);padding:8px 10px 2px;background:#312e81;border-radius:12px;text-align:center;pointer-events:auto}" +
-    ".bar p{margin:0 0 8px}";
+    ".bar{position:fixed;top:40%;right:6px;width:140px;padding:8px 8px 2px;background:#312e81;border-radius:12px;text-align:center;pointer-events:auto}" +
+    ".bar p{margin:0 0 8px;font-size:13px;cursor:move;touch-action:none;user-select:none}" +
+    ".bar button{width:100%;margin:0 0 6px;padding:6px;font-size:12px}";
 
   // api: { colors(), mode(), apply(), save(), done() }
   function open(api) {
@@ -165,6 +166,22 @@
     function close() { window.removeEventListener("resize", redraw); host.remove(); api.done(); }
     function redraw() { if (target && target.isConnected) edit(); }
 
+    // Okienko można przeciągać za napis; pozycja zostaje po przełączeniu trybu.
+    var barPos = null;
+    function movable(bar, handle) {
+      function put(x, y) {
+        barPos = { x: Math.max(0, Math.min(x, window.innerWidth - bar.offsetWidth)), y: Math.max(0, Math.min(y, window.innerHeight - bar.offsetHeight)) };
+        bar.style.left = barPos.x + "px"; bar.style.top = barPos.y + "px"; bar.style.right = "auto";
+      }
+      if (barPos) put(barPos.x, barPos.y);
+      handle.onpointerdown = function (e) {
+        var r = bar.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+        handle.setPointerCapture(e.pointerId);
+        handle.onpointermove = function (m) { put(m.clientX - dx, m.clientY - dy); };
+        handle.onpointerup = handle.onpointercancel = function () { handle.onpointermove = null; };
+      };
+    }
+
     // Wskazywanie: przezroczysta warstwa łapie dotknięcie, więc czat na nie nie reaguje
     // (działa też na wyłączonych przyciskach i listach wyboru).
     function pick() {
@@ -172,9 +189,10 @@
       var layer = make("div", "catch");
       mark = make("div", "mark");
       var bar = make("div", "bar");
-      var msg = make("p", "", "Dotknij elementu lub napisu do pokolorowania", bar);
+      var msg = make("p", "", "✥ Dotknij elementu lub napisu do pokolorowania", bar);
       button("⏸ Najpierw otworzę okno", browse, bar);
       button("Wróć", close, bar);
+      movable(bar, msg);
       function under(e) {
         layer.style.pointerEvents = "none";
         host.style.display = "none";
@@ -200,9 +218,10 @@
       view.textContent = "";
       mark = null;
       var bar = make("div", "bar");
-      make("p", "", "Otwórz to, co chcesz pokolorować", bar);
+      var hint = make("p", "", "✥ Otwórz to, co chcesz pokolorować", bar);
       button("🎯 Teraz wskazuję", pick, bar, true);
       button("Wróć", close, bar);
+      movable(bar, hint);
     }
 
     function choose(el) {
