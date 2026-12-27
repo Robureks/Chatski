@@ -89,6 +89,8 @@ function openStore(dataDir) {
       "INSERT INTO reports (ts, reason, reporter, reported, reported_ip_hash, messages) VALUES (?, ?, ?, ?, ?, ?)"
     ),
     getReport: db.prepare("SELECT * FROM reports WHERE id = ?"),
+    historyByClient: db.prepare("SELECT COUNT(*) AS n, COUNT(DISTINCT reporter) AS people FROM reports WHERE reported = ?"),
+    historyByIp: db.prepare("SELECT COUNT(*) AS n FROM reports WHERE reported_ip_hash = ?"),
     listReportsAll: db.prepare("SELECT * FROM reports ORDER BY ts DESC LIMIT ? OFFSET ?"),
     listReportsByStatus: db.prepare("SELECT * FROM reports WHERE status = ? ORDER BY ts DESC LIMIT ? OFFSET ?"),
     countReportsByStatus: db.prepare("SELECT status, COUNT(*) AS n FROM reports GROUP BY status"),
@@ -218,6 +220,16 @@ function openStore(dataDir) {
     getReport(id) {
       const row = q.getReport.get(id);
       return row ? parseReport(row) : null;
+    },
+
+    // Ile razy zgłoszono tę osobę (w okresie przechowywania zgłoszeń).
+    reportHistory({ reported, reported_ip_hash }) {
+      const byClient = reported ? q.historyByClient.get(reported) : null;
+      return {
+        total: byClient ? byClient.n : 0,
+        people: byClient ? byClient.people : 0,
+        ip: reported_ip_hash ? q.historyByIp.get(reported_ip_hash).n : 0
+      };
     },
 
     listReports(status, limit, offset) {

@@ -403,7 +403,19 @@ app.post(
 mountAdmin(app, {
   store,
   getClientIp: req => normalizeIp(req.ip),
-  onBan: () => kickBannedSockets()
+  onBan: () => kickBannedSockets(),
+  getLive: () => {
+    let searching = 0, matched = 0;
+    for (const s of io.sockets.sockets.values()) {
+      if (s.data.state === "searching" || s.data.state === "waiting") searching++;
+      else if (s.data.state === "matched") matched++;
+    }
+    return { online: io.sockets.sockets.size, searching, chats: Math.floor(matched / 2) };
+  },
+  announce: text => {
+    io.emit("announcement", { text });
+    return io.sockets.sockets.size;
+  }
 });
 mountLegal(app);
 

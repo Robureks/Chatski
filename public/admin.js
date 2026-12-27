@@ -16,7 +16,7 @@ function passwordMatches(given) {
   return crypto.timingSafeEqual(digest(given), digest(expected));
 }
 
-module.exports = function mountAdmin(app, { store, getClientIp, onBan }) {
+module.exports = function mountAdmin(app, { store, getClientIp, onBan, getLive, announce }) {
   const failures = new Map(); // ip -> { count, resetAt }
 
   function tooManyFailures(ip) {
@@ -101,8 +101,18 @@ module.exports = function mountAdmin(app, { store, getClientIp, onBan }) {
 
     res.json({
       counts: store.reportCounts(),
-      reports: store.listReports(status, limit, offset)
+      reports: store.listReports(status, limit, offset).map(r => ({ ...r, history: store.reportHistory(r) }))
     });
+  });
+
+  router.get("/api/live", (req, res) => {
+    res.json(getLive());
+  });
+
+  router.post("/api/announce", requireAjax, json, (req, res) => {
+    const text = req.body && typeof req.body.text === "string" ? req.body.text.trim().slice(0, 200) : "";
+    if (!text) return res.sendStatus(400);
+    res.json({ ok: true, sent: announce(text) });
   });
 
   router.post("/api/reports/:id/status", requireAjax, json, (req, res) => {
@@ -165,31 +175,66 @@ const PAGE = `<!doctype html>
 <style nonce="__NONCE__">
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: #0b1020; color: #e5e7eb; }
-  header { padding: 14px 16px; background: #121827; position: sticky; top: 0; z-index: 2; border-bottom: 1px solid #1f2937; }
-  h1 { margin: 0 0 10px; font-size: 18px; }
-  nav { display: flex; gap: 6px; flex-wrap: wrap; }
-  nav button { background: #1f2937; color: inherit; border: 0; border-radius: 8px; padding: 8px 12px; font: inherit; }
-  nav button.on { background: #4f46e5; }
-  main { padding: 12px; max-width: 760px; margin: 0 auto; }
-  .card { background: #121827; border: 1px solid #1f2937; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
-  .meta { color: #9ca3af; font-size: 13px; word-break: break-all; }
-  .reason { display: inline-block; background: #7f1d1d; border-radius: 6px; padding: 2px 8px; font-size: 13px; margin-right: 6px; }
-  pre { white-space: pre-wrap; word-break: break-word; background: #0b1020; border-radius: 8px; padding: 10px; max-height: 260px; overflow: auto; margin: 10px 0; font: 13px/1.4 ui-monospace, monospace; }
+  html { min-height: 100%; background: #070a18; }
+  body { margin: 0; min-height: 100vh; font: 15px/1.45 system-ui, sans-serif; color: #e5e7eb; }
+  .bg, .bg::before, .bg::after { position: fixed; inset: 0; pointer-events: none; }
+  .bg { z-index: -1; overflow: hidden; background:
+    radial-gradient(60% 45% at 12% 0%, rgba(99,102,241,.45), transparent 70%),
+    radial-gradient(55% 45% at 100% 18%, rgba(45,212,191,.28), transparent 70%),
+    radial-gradient(70% 55% at 50% 108%, rgba(236,72,153,.28), transparent 70%),
+    linear-gradient(160deg, #0b1026, #070a18 55%, #120a24); }
+  .bg::before { content: ""; background-image:
+    linear-gradient(rgba(165,180,252,.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(165,180,252,.07) 1px, transparent 1px);
+    background-size: 34px 34px; -webkit-mask-image: radial-gradient(circle at 50% 20%, #000, transparent 80%); mask-image: radial-gradient(circle at 50% 20%, #000, transparent 80%); }
+  .bg::after { content: ""; background: radial-gradient(28% 22% at 70% 60%, rgba(129,140,248,.22), transparent 70%); animation: drift 16s ease-in-out infinite alternate; }
+  @keyframes drift { to { transform: translate(-30%, -25%) scale(1.25); } }
+  @media (prefers-reduced-motion: reduce) { .bg::after { animation: none; } }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 18px 12px 32px; }
+  h1 { margin: 0 0 14px; font-size: 24px; letter-spacing: .3px; background: linear-gradient(90deg, #a5b4fc, #5eead4, #f9a8d4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h2 { margin: 0 0 8px; font-size: 15px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+  .stat, .card { background: rgba(17,24,44,.72); border: 1px solid rgba(165,180,252,.18); border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.28); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .stat { padding: 14px 8px; text-align: center; }
+  .stat b { display: block; font-size: 30px; line-height: 1.1; color: #a5f3fc; font-variant-numeric: tabular-nums; }
+  .stat span { color: #a8b0c8; font-size: 13px; }
+  .card { padding: 14px; margin-bottom: 12px; }
+  nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  nav button, select, button.act, input[type=text], textarea { font: inherit; color: inherit; border: 1px solid rgba(165,180,252,.2); border-radius: 10px; background: rgba(31,41,66,.85); padding: 9px 12px; }
+  nav button, button.act { cursor: pointer; }
+  nav button.on { background: linear-gradient(135deg, #6366f1, #8b5cf6); border-color: transparent; }
+  textarea, input[type=text] { width: 100%; }
+  textarea { min-height: 62px; resize: vertical; }
+  .meta { color: #a8b0c8; font-size: 13px; word-break: break-all; }
+  .reason { display: inline-block; background: #9f1239; border-radius: 6px; padding: 2px 8px; font-size: 13px; margin-right: 6px; }
+  .history { margin-top: 6px; font-size: 13px; color: #a8b0c8; }
+  .history.warn { color: #fbbf24; font-weight: 600; }
+  pre { white-space: pre-wrap; word-break: break-word; background: rgba(5,8,20,.75); border-radius: 10px; padding: 10px; max-height: 260px; overflow: auto; margin: 10px 0; font: 13px/1.4 ui-monospace, monospace; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
-  select, button.act { background: #1f2937; color: inherit; border: 0; border-radius: 8px; padding: 9px 12px; font: inherit; }
-  button.danger { background: #b91c1c; }
-  button.ok { background: #15803d; }
+  button.act.primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+  button.act.danger { background: #be123c; }
+  button.act.ok { background: #15803d; }
   label { font-size: 14px; }
-  .empty { text-align: center; color: #9ca3af; padding: 40px 0; }
+  .empty { text-align: center; color: #a8b0c8; padding: 40px 0; }
 </style>
 </head>
 <body>
-<header>
-  <h1>Chatski: moderacja</h1>
-  <nav id="tabs"></nav>
-</header>
+<div class="bg"></div>
+<div class="wrap">
+<h1>Chatski · panel administratora</h1>
+<section class="stats">
+  <div class="stat"><b id="sOnline">–</b><span>online</span></div>
+  <div class="stat"><b id="sSearching">–</b><span>szuka</span></div>
+  <div class="stat"><b id="sChats">–</b><span>rozmów trwa</span></div>
+</section>
+<section class="card">
+  <h2>📢 Ogłoszenie dla wszystkich</h2>
+  <textarea id="annText" maxlength="200" placeholder="Np. Za 5 minut aktualizacja" aria-label="Treść ogłoszenia"></textarea>
+  <div class="row"><button type="button" class="act primary" id="annSend">Wyślij</button><span class="meta" id="annInfo">Zobaczą je osoby, które mają teraz otwarty czat.</span></div>
+</section>
+<nav id="tabs"></nav>
 <main id="main"></main>
+</div>
 <script nonce="__NONCE__">
 (function () {
   var main = document.getElementById("main");
@@ -242,6 +287,9 @@ const PAGE = `<!doctype html>
     top.appendChild(el("span", { class: "meta" }, "#" + r.id + " · " + fmt(r.ts) + " · " + r.status));
     card.appendChild(top);
     card.appendChild(el("div", { class: "meta" }, "zgłoszony: " + short(r.reported) + " · zgłaszający: " + short(r.reporter)));
+    var h = r.history;
+    card.appendChild(el("div", { class: h.total > 1 ? "history warn" : "history" },
+      "Zgłoszenia na to urządzenie: " + h.total + " (od różnych osób: " + h.people + ") · z tego adresu IP: " + h.ip));
     if (r.note) card.appendChild(el("div", { class: "meta" }, "notatka: " + r.note));
 
     var log = (r.messages || []).map(function (m) {
@@ -261,13 +309,19 @@ const PAGE = `<!doctype html>
     var l1 = el("label"); l1.appendChild(cbClient); l1.appendChild(document.createTextNode(" urządzenie"));
     var l2 = el("label"); l2.appendChild(cbIp); l2.appendChild(document.createTextNode(" adres IP"));
 
+    var why = el("input", { type: "text", maxlength: "300", placeholder: "Powód bana (opcjonalnie)", "aria-label": "Powód bana" });
+
     var banBtn = el("button", { type: "button", class: "act danger" }, "Zbanuj");
     banBtn.addEventListener("click", function () {
       if (!confirm("Zbanować zgłoszonego użytkownika?")) return;
       api("POST", "/admin/api/reports/" + r.id + "/ban", {
-        days: Number(days.value), banClient: cbClient.checked, banIp: cbIp.checked
+        days: Number(days.value), banClient: cbClient.checked, banIp: cbIp.checked, reason: why.value.trim()
       }).then(load).catch(function (e) { alert("Błąd: " + e.message); });
     });
+
+    var whyRow = el("div", { class: "row" });
+    whyRow.appendChild(why);
+    card.appendChild(whyRow);
 
     var row = el("div", { class: "row" });
     [days, l1, l2, banBtn].forEach(function (n) { row.appendChild(n); });
@@ -318,6 +372,31 @@ const PAGE = `<!doctype html>
     });
   }
 
+  var ids = { online: "sOnline", searching: "sSearching", chats: "sChats" };
+  function live() {
+    if (document.hidden) return;
+    api("GET", "/admin/api/live").then(function (d) {
+      for (var k in ids) document.getElementById(ids[k]).textContent = d[k];
+    }).catch(function () {
+      for (var k in ids) document.getElementById(ids[k]).textContent = "–";
+    });
+  }
+
+  var annText = document.getElementById("annText");
+  var annSend = document.getElementById("annSend");
+  annSend.addEventListener("click", function () {
+    var text = annText.value.trim();
+    if (!text || !confirm("Wysłać ogłoszenie do wszystkich?")) return;
+    annSend.disabled = true;
+    api("POST", "/admin/api/announce", { text: text }).then(function (d) {
+      annText.value = "";
+      document.getElementById("annInfo").textContent = "Wysłano. Połączonych: " + d.sent + ".";
+    }).catch(function (e) { alert("Błąd: " + e.message); })
+      .then(function () { annSend.disabled = false; });
+  });
+
+  live();
+  setInterval(live, 5000);
   load();
 })();
 </script>
