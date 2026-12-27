@@ -1,0 +1,19 @@
+/* Neonowe okna gier i quizu. Warstwa wygrywa ze starymi stylami, edytor kolorów nadal ma pierwszeństwo. */
+@layer chatskiUser, chatskiMenu;
+@layer chatskiMenu {
+  svg.gi { width: 1.25em; height: 1.25em; vertical-align: -0.25em; color: var(--g) !important; filter: drop-shadow(0 0 5px var(--g)); }
+  svg.gi * { stroke: currentColor !important; fill: none !important; }
+  .csg-card i svg.gi, .csg-msg big svg.gi { width: 1.5em; height: 1.5em; }
+  html body #csg .csg-box, html body #qz .card { --n: #8b9cf8; background: #17142b !important; color: #fff !important; border: 2px solid var(--n) !important; box-shadow: 0 0 10px var(--n), 0 0 28px var(--n), inset 0 0 14px #8b9cf855 !important; }
+  html body #csg .csg-card { border: 2px solid #6d73c9 !important; background: #1e1b38 !important; color: #fff !important; box-shadow: 0 0 8px #818cf888 !important; align-items: center !important; text-align: center !important; }
+  html body #csg .csg-card b, html body #csg .csg-h b { color: inherit !important; -webkit-text-fill-color: currentColor !important; }
+  html body #csg .csg-x, html body #csg .csg-btn, html body #qz button { border: 2px solid #a5b4fc !important; box-shadow: 0 0 9px #818cf8aa !important; }
+  html body #csg .csg-cell, html body #csg .csg-ht, html body #csg .csg-mc, html body #csg .csg-st, html body #csg .csg-rps button { border: 2px solid #2dd4bf !important; box-shadow: 0 0 8px #2dd4bf88 !important; }
+  html body.light-mode #csg .csg-box, html body.light-mode #qz .card { --n: #e0188c; background: #fff !important; color: #2e1065 !important; box-shadow: 0 0 10px var(--n), 0 0 28px var(--n), inset 0 0 14px #e0188c33 !important; }
+  html body.light-mode #csg .csg-card { background: #fff5fb !important; color: #2e1065 !important; border-color: #e0188c !important; box-shadow: 0 0 8px #e0188c88 !important; }
+  html body.light-mode #csg .csg-card span { color: #4c3d7a !important; }
+  html body.light-mode #csg .csg-x, html body.light-mode #csg .csg-btn, html body.light-mode #qz button { border-color: #e0188c !important; box-shadow: 0 0 9px #e0188caa !important; }
+  html body.light-mode #qz h2, html body.light-mode #qz .card > b, html body.light-mode #qz .tally { color: #2e1065 !important; -webkit-text-fill-color: #2e1065 !important; }
+  /* jaśniejsze tło potrzebuje ciemniejszych ikon */
+  html body.light-mode svg.gi { filter: brightness(.72) saturate(1.4) drop-shadow(0 0 3px var(--g)); }
+}

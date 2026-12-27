@@ -74,7 +74,9 @@
     cup.type = "button"; cup.title = "Wygrane mecze"; cup.setAttribute("aria-label", "Wygrane mecze");
     tally.hidden = !showWins; fillWins(tally);
     cup.onclick = () => { showWins = !showWins; tally.hidden = !showWins; };
-    top.append(el("b", "", "❓ Quiz"), cup, min, x);
+    const title = el("b", "", " Quiz");
+    title.insertAdjacentHTML("afterbegin", '<svg class="gi" style="--g:#f472b6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v13h-9l-5 4v-4H4Z"/><path d="M9.500 8.500a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .7-1 1.200M12 14.500v.01"/></svg>');
+    top.append(title, cup, min, x);
     const card = el("div", "card");
     card.append(top, tally, ...nodes);
     box.replaceChildren(card); active = true;

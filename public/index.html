@@ -5666,6 +5666,7 @@ html body.light-mode #chatScreen #chatMenu #blockBtn{border:2px solid #ff1f5a!im
 html body.light-mode #chatScreen #chatMenu #autoNextBtn.on{border:2px solid #00f59b!important;box-shadow:0 0 6px #00f59b,0 0 14px #00f59b,inset 0 0 8px #00f59b!important}
 }
 </style>
+<link rel="stylesheet" href="/gry-neon.css">
 </head>
 
 <body __processed_d71fbc74-a9f9-4856-9a44-a1ae566cc9cf__="true" bis_register="W3sibWFzdGVyIjp0cnVlLCJleHRlbnNpb25JZCI6ImVwcGlvY2VtaG1ubGJoanBsY2drb2ZjaWllZ29tY29uIiwiYWRibG9ja2VyU3RhdHVzIjp7IkRJU1BMQVkiOiJlbmFibGVkIiwiRkFDRUJPT0siOiJlbmFibGVkIiwiVFdJVFRFUiI6ImVuYWJsZWQiLCJSRURESVQiOiJlbmFibGVkIiwiUElOVEVSRVNUIjoiZW5hYmxlZCIsIklOU1RBR1JBTSI6ImVuYWJsZWQiLCJUSUtUT0siOiJkaXNhYmxlZCIsIkxJTktFRElOIjoiZW5hYmxlZCIsIkNPTkZJRyI6ImRpc2FibGVkIn0sInZlcnNpb24iOiIyLjMuMCIsInNjb3JlIjoyMDMwMDB9XQ==" class="light-mode" style="">
@@ -10806,7 +10807,7 @@ if(document.getElementById("startScreen") &&
 })();
 </script>
 
-<div id="csg"><div class="csg-box"><div class="csg-h"><b id="csgT">🎮 Gry dla dwojga</b><span class="csg-hb"><button class="csg-x" id="csgMin" type="button" title="Minimalizuj – wrócisz przyciskiem 🎮" aria-label="Minimalizuj grę">—</button><button class="csg-x" id="csgX" type="button" title="Zamknij grę" aria-label="Zamknij grę">✕</button></span></div><div id="csgB"></div></div></div>
+<div id="csg"><div class="csg-box"><div class="csg-h"><b id="csgT"><svg class="gi" style="--g:#a78bfa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5.500"/><path d="M7 10.500v4M5 12.500h4M16 11v.01M18 14v.01"/></svg> Gry dla dwojga</b><span class="csg-hb"><button class="csg-x" id="csgMin" type="button" title="Minimalizuj – wrócisz przyciskiem 🎮" aria-label="Minimalizuj grę">—</button><button class="csg-x" id="csgX" type="button" title="Zamknij grę" aria-label="Zamknij grę">✕</button></span></div><div id="csgB"></div></div></div>
 
 <script id="csg-script">
 (function(){
@@ -10819,24 +10820,24 @@ function btn(p,txt,fn,s){var b=el('button','csg-btn'+(s?' s':''),txt,p);b.type='
 function msg(icon,txt,p){var d=el('div','csg-msg','<big>'+icon+'</big>'+txt,p||B);return d}
 function open(){ov.classList.add('open');if(typeof gb!=='undefined'&&gb)gb.classList.remove('csg-ping')}
 function close(){ov.classList.remove('open')}
-function clear(t){B.innerHTML='';T.textContent=t||'🎮 Gry dla dwojga'}
+function clear(t){B.innerHTML='';if(t)T.textContent=t;else T.innerHTML='<svg class="gi" style="--g:#a78bfa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5.500"/><path d="M7 10.500v4M5 12.500h4M16 11v.01M18 14v.01"/></svg> Gry dla dwojga'}
 var GAMES={
-ttt:{n:'Kółko i krzyżyk',i:'⭕',d:'Klasyk 3×3',f:ttt},
-c4:{n:'Cztery w rzędzie',i:'🔴',d:'Połącz 4 kółka',f:c4},
-rps:{n:'Papier, kamień, nożyce',i:'✌️',d:'Kto pierwszy do 3',f:rps},
-rx:{n:'Pojedynek refleksu',i:'⚡',d:'Kto szybszy?',f:rx},
-mem:{n:'Memory',i:'🧠',d:'Znajdź pary',f:mem},
-hunt:{n:'Znajdź emotkę',i:'🔍',d:'Kto pierwszy ją wskaże?',f:hunt},
-hang:{n:'Wisielec',i:'🔤',d:'Zgaduj hasło rozmówcy',f:hang},
-ship:{n:'Statki',i:'🚢',d:'Zatop flotę rywala',f:navy},
-dino:{n:'Dino Duel',i:'🦖',d:'Solo albo pojedynek',f:dino,mode:1}};
+ttt:{n:'Kółko i krzyżyk',i:'<svg class="gi" style="--g:#38bdf8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v18M15 3v18M3 9h18M3 15h18M4 4l3 3M7 4 4 7"/><circle cx="18" cy="18" r="1.8"/></svg>',d:'Klasyk 3×3',f:ttt},
+c4:{n:'Cztery w rzędzie',i:'<svg class="gi" style="--g:#fb7185" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="16" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="16" cy="8" r="1.8"/><circle cx="16" cy="16" r="1.8"/></svg>',d:'Połącz 4 kółka',f:c4},
+rps:{n:'Papier, kamień, nożyce',i:'<svg class="gi" style="--g:#fbbf24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8 16 18 3M16 16 6 3"/></svg>',d:'Kto pierwszy do 3',f:rps},
+rx:{n:'Pojedynek refleksu',i:'<svg class="gi" style="--g:#facc15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7Z"/></svg>',d:'Kto szybszy?',f:rx},
+mem:{n:'Memory',i:'<svg class="gi" style="--g:#c084fc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="11" height="15" rx="2.5"/><path d="M8 3h10a3 3 0 0 1 3 3v11M8.5 11v5M6 13.5h5"/></svg>',d:'Znajdź pary',f:mem},
+hunt:{n:'Znajdź emotkę',i:'<svg class="gi" style="--g:#34d399" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M8 9v.01M13 9v.01M7.500 12.500c1.500 2 4.500 2 6 0"/></svg>',d:'Kto pierwszy ją wskaże?',f:hunt},
+hang:{n:'Wisielec',i:'<svg class="gi" style="--g:#fb923c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h9M7 21V3h9v3"/><circle cx="16" cy="8.500" r="2.500"/><path d="M16 11v5M13.500 13h5M16 16l-2 3M16 16l2 3"/></svg>',d:'Zgaduj hasło rozmówcy',f:hang},
+ship:{n:'Statki',i:'<svg class="gi" style="--g:#22d3ee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15h18l-3 5H6ZM7 15V9h9v6M11 9V4l5 2.500-5 1"/></svg>',d:'Zatop flotę rywala',f:navy},
+dino:{n:'Dino Duel',i:'<svg class="gi" style="--g:#4ade80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3h7v7h-5v3h-2v3l-2 1v4H9v-4l-5-5V7l4 4 5-2Z"/><path d="M16 6v.01"/></svg>',d:'Solo albo pojedynek',f:dino,mode:1}};
 function hub(note){
  S.cur=null;S.wait=null;S.solo=0;clear();
  if(note)el('div','csg-note',note,B);
  el('div','csg-note','Wybierz grę – rozmówca dostanie zaproszenie',B);
  var g=el('div','csg-grid',null,B);
  Object.keys(GAMES).forEach(function(k){var c=el('button','csg-card','<i>'+GAMES[k].i+'</i><b>'+GAMES[k].n+'</b><span>'+GAMES[k].d+'</span>',g);c.type='button';c.onclick=function(){if(GAMES[k].mode)choose(k);else invite(k)}});
- var q=el('button','csg-card','<i>❓</i><b>Quiz</b><span>Kto pierwszy ten lepszy</span>',g);q.type='button';q.onclick=function(){if(window.ChatskiQuiz){close();window.ChatskiQuiz.invite()}};
+ var q=el('button','csg-card','<i><svg class="gi" style="--g:#f472b6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v13h-9l-5 4v-4H4Z"/><path d="M9.500 8.500a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .7-1 1.200M12 14.500v.01"/></svg></i><b>Quiz</b><span>Kto pierwszy ten lepszy</span>',g);q.type='button';q.onclick=function(){if(window.ChatskiQuiz){close();window.ChatskiQuiz.invite()}};
 }
 function solo(k){S.wait=null;start(k,0,0,Math.random()*1e9|0,1)}
 function choose(k){
