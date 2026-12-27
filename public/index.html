@@ -11187,6 +11187,7 @@ function navy(c){
   ships.forEach(function(s){s.cells.forEach(function(k){occ[k]=1})});
   for(var k=0;k<N*N;k++)(function(k){
    var e=el('button','csg-sc'+(occ[k]?' ship':''),'',sea);e.type='button';
+   ships.forEach(function(s,i){if(window.shipArt)shipArt(e,s.cells,k,i===3)});
    e.onclick=function(){
     if(ships.length>=LENS.length)return;
     var cs=canPlace(ships,LENS[ships.length],k%N,(k/N)|0,orient);
@@ -11211,7 +11212,8 @@ function navy(c){
  function paint(){
   for(var k=0;k<N*N;k++){
    ec[k].className='csg-sc'+(foe[k]?' '+foe[k]:'');
-   mc[k].className='csg-sc'+(grid[k]>=0?' ship':'')+(mine[k]?' '+mine[k]:'')}}
+   mc[k].className='csg-sc'+(grid[k]>=0?' ship':'')+(mine[k]?' '+mine[k]:'');
+   if(window.shipArt&&grid[k]>=0)shipArt(mc[k],ships[grid[k]].cells,k,grid[k]===3)}}
  function battle(){
   phase='battle';root.innerHTML='';
   el('div','csg-note','Plansza rozmówcy – dotknij pole, aby strzelić',root);
@@ -11246,7 +11248,8 @@ function navy(c){
    foe[k]='hit';
    if(Array.isArray(o.sk)){
     var sk=o.sk.filter(function(q){return q>=0&&q<N*N});
-    sk.forEach(function(q){foe[q]='sunk'});halo(sk,foe);sunkFoe++}}
+    sk.forEach(function(q){foe[q]='sunk'});halo(sk,foe);sunkFoe++;
+    if(window.shipArt)sk.forEach(function(q){shipArt(ec[q],sk,q)})}}
   else{foe[k]='miss';turn=1-me}
   paint();
   if(o.all){over=1;c.end('Wygrałeś! 🎉')}else info()}
@@ -11662,5 +11665,6 @@ function startAdmin(editorBox){
 })();
 </script>
 
+<script src="/ships.js"></script>
 <script src="/quiz.js"></script>
 </body></html>
