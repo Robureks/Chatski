@@ -1003,6 +1003,21 @@ io.on("connection", socket => {
     queueForPendingPartner(socket, "message", payload, text.length);
   });
 
+  // Film z YouTube: przechodzi tylko sprawdzone ID, nigdy dowolny link.
+  let lastVideoAt = 0;
+  socket.on("youtube", (id, done) => {
+    const room = socket.data.room;
+    const reply = typeof done === "function" ? done : () => {};
+    if (!room || socket.data.state !== "matched" || typeof id !== "string" ||
+        !/^[\w-]{11}$/.test(id) || Date.now() - lastVideoAt < 5000) return reply(false);
+    lastVideoAt = Date.now();
+    logRoomMessage(room, socket.id, "text", "[YouTube] https://youtu.be/" + id);
+    const payload = { id, sender: socket.id };
+    socket.to(room).emit("youtube", payload);
+    queueForPendingPartner(socket, "youtube", payload, id.length);
+    reply(true);
+  });
+
   socket.on("typing", () => {
     const room = socket.data.room;
     if (!room || !socket.data.limits.typing()) return;

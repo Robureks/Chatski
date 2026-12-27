@@ -1,0 +1,103 @@
+// Przycisk "video": wysyła rozmówcy film z YouTube do mini odtwarzacza.
+(function () {
+  const socket = window.getChatSocket && window.getChatSocket();
+  const screen = document.getElementById("chatScreen");
+  const games = document.getElementById("gamesBtn");
+  if (!socket || !screen || !games) return;
+  const area = document.getElementById("chat");
+  const $ = (tag, props) => Object.assign(document.createElement(tag), props);
+  const imp = (el, styles) => { for (const k in styles) el.style.setProperty(k, styles[k], "important"); };
+
+  document.head.appendChild($("style", { textContent: `
+    #ytBox{position:fixed;z-index:900;display:none;background:#000;border:2px solid #818cf8;border-radius:14px;overflow:hidden}
+    #ytBox iframe{display:block;width:100%;height:100%;border:0}
+    #ytBox button{position:absolute;top:6px;right:6px;width:30px;height:30px;border:0;border-radius:9px;background:#000c;color:#fff;cursor:pointer}
+    #ytAsk{position:fixed;inset:0;z-index:100001;display:none;align-items:center;justify-content:center;padding:16px;background:#000a}
+    #ytAsk div{width:100%;max-width:380px;padding:18px;border-radius:18px;background:#1a1c38;color:#fff;display:grid;gap:10px}
+    #ytAsk input,#ytAsk button{font:600 15px system-ui;padding:11px;border-radius:11px;border:1px solid #818cf8}
+    #ytAsk input{background:#fff;color:#111}
+    #ytAsk button{background:#6366f1;color:#fff;border:0;cursor:pointer}
+    #ytAsk button.x{background:#4b5068}` }));
+
+  const btn = $("button", { id: "videoBtn", type: "button", textContent: "▶", title: "Wyślij film z YouTube" });
+  btn.setAttribute("aria-label", btn.title);
+  games.after(btn);
+
+  // Style inline z !important, bo arkusz strony mocno nadpisuje układ nagłówka.
+  const header = games.parentElement;
+  const place = (sel, column) => { const el = header.querySelector(":scope > " + sel); if (el) imp(el, { "grid-column": column }); };
+  // Przyciski dźwięku i motywu są przenoszone do nagłówka później, więc układ poprawiamy przy każdej zmianie.
+  const layout = () => {
+    imp(header, { "grid-template-columns": "auto auto auto auto" });
+    place("#gamesBtn", "1"); place("#soundBtn", "2"); place("#themeToggle", "4"); place("#onlineBox", "1 / 4"); place(".chat-menu-wrap", "4");
+  };
+  new MutationObserver(layout).observe(header, { childList: true });
+  layout();
+  imp(btn, { "grid-column": "3", "grid-row": "1", padding: "0", cursor: "pointer" });
+  // Wygląd kopiowany z przycisku gier, żeby pasował w obu motywach.
+  const size = () => {
+    const s = getComputedStyle(games);
+    imp(btn, { width: s.width, height: s.height, "min-width": s.width, "border-radius": s.borderRadius,
+      background: s.background, border: s.borderTopWidth + " solid " + s.borderTopColor, "box-shadow": s.boxShadow,
+      color: s.color, "-webkit-text-fill-color": s.color });
+  };
+
+  const ask = $("div", { id: "ytAsk", innerHTML: '<div><b>Wyślij film rozmówcy</b><input type="url" placeholder="Wklej link z YouTube"><small></small><button class="ok">Wyślij film</button><button class="x">Anuluj</button></div>' });
+  document.body.appendChild(ask);
+  const input = ask.querySelector("input"), info = ask.querySelector("small");
+  const close = () => { ask.style.display = "none"; };
+  btn.onclick = () => { input.value = ""; info.textContent = ""; ask.style.display = "flex"; input.focus(); };
+  ask.querySelector(".x").onclick = close;
+
+  function videoId(text) {
+    try {
+      const u = new URL(/^https?:\/\//i.test(text) ? text : "https://" + text);
+      const host = u.hostname.replace(/^(www|m|music)\./, "");
+      let id = null;
+      if (host === "youtu.be") id = u.pathname.slice(1).split("/")[0];
+      else if (host === "youtube.com") id = u.searchParams.get("v") || (u.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/) || [])[1];
+      return /^[\w-]{11}$/.test(id || "") ? id : null;
+    } catch (e) { return null; }
+  }
+
+  ask.querySelector(".ok").onclick = () => {
+    const id = videoId(input.value.trim());
+    if (!id) { info.textContent = "To nie wygląda na link do filmu z YouTube."; return; }
+    info.textContent = "Wysyłam…";
+    socket.timeout(5000).emit("youtube", id, (err, ok) => {
+      if (!err && ok) { info.textContent = "Wysłano."; setTimeout(close, 700); }
+      else info.textContent = "Nie udało się. Sprawdź, czy rozmowa trwa, i spróbuj za chwilę.";
+    });
+  };
+
+  const box = $("div", { id: "ytBox" });
+  document.body.appendChild(box);
+  let timer = null;
+  function hide() {
+    clearInterval(timer);
+    box.style.display = "none"; box.innerHTML = "";
+    if (area) area.style.removeProperty("padding-top");
+  }
+  function fit() {
+    const r = area.getBoundingClientRect();
+    if (!r.width) return hide(); // wyjście z ekranu czatu
+    const h = Math.min(r.width * 9 / 16, r.height * 0.6);
+    Object.assign(box.style, { display: "block", left: r.left + "px", top: r.top + "px", width: r.width + "px", height: h + "px" });
+    imp(area, { "padding-top": h + 8 + "px" });
+  }
+  socket.on("youtube", data => {
+    if (!area || !data || data.sender === socket.id || !/^[\w-]{11}$/.test(data.id)) return;
+    hide();
+    const frame = $("iframe", { src: "https://www.youtube-nocookie.com/embed/" + data.id + "?playsinline=1", title: "Film od rozmówcy",
+      allow: "encrypted-media; picture-in-picture; fullscreen", allowFullscreen: true, referrerPolicy: "strict-origin-when-cross-origin" });
+    const x = $("button", { type: "button", textContent: "✕", title: "Zamknij film", onclick: hide });
+    box.append(frame, x);
+    fit();
+    timer = setInterval(fit, 300);
+  });
+  socket.on("partner-left", () => { hide(); close(); });
+  socket.on("partner-profile", hide);
+  new ResizeObserver(size).observe(games);
+  new MutationObserver(size).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  size();
+})();
