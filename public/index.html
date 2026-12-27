@@ -8012,10 +8012,6 @@ img
 
 }
 
-showToast(
-"🟢 Połączenie z rozmówcą przywrócone"
-);
-
 setTimeout(
 function(){
 
@@ -8041,12 +8037,9 @@ inMatch &&
 !lockedAfterLeave
 ){
 
-/* Nie pokazujemy ponownie komunikatu „Połączono” po powrocie rozmówcy. */
-const returnedStatus = document.getElementById("status");
-if (returnedStatus) returnedStatus.style.display = "none";
-
-showToast(
-"🟢 Rozmówca wrócił do rozmowy"
+setStatus(
+"Połączenie przywrócone",
+"success"
 );
 
 }
@@ -11383,7 +11376,7 @@ if(msg)msg.addEventListener('beforeinput',function(e){
 (function(){
 var PFX='@@CSD@@';
 var cv=null,cx=null,strokes=[],byId={},totalPts=0,verified=false;
-var stat={sent:0,ack:0,lost:0,iv:130,maxPts:30},sentTimes=[];
+var stat={sent:0,ack:0,lost:0,iv:130,maxPts:30},sentTimes=[],drew=false,wipeTimers=[];
 function SK(){return window.getChatSocket?window.getChatSocket():window.chatSocket}
 function W(){return window.innerWidth}
 function H(){return window.innerHeight}
@@ -11503,7 +11496,13 @@ window.ChatskiDraw={
     try{handle(d.text.slice(PFX.length))}catch(e){}
     return true;
   },
-  admin:startAdmin
+  admin:startAdmin,
+  wipe:function(){
+    if(!drew)return;
+    drew=false;clearAll();sendClear();
+    /* serwer ogranicza liczbę wiadomości, więc czyszczenie powtarzamy */
+    wipeTimers=[2000,5500].map(function(ms){return setTimeout(sendClear,ms)});
+  }
 };
 
 /* czyść rysunek, gdy rozmowa się kończy lub zaczyna nowa */
@@ -11551,6 +11550,7 @@ function startAdmin(editorBox){
   verifyAdmin(function(ok){
     if(!ok)return;
     ensure();
+    wipeTimers.forEach(clearTimeout);drew=true;
     stat.sent=stat.ack=stat.lost=0;stat.iv=130;stat.maxPts=30;sentTimes.length=0;
     if(editorBox)editorBox.style.display='none';
     var color='#ff3b6b',size=60,erase=false,drawing=false,curId=null,queue=[],timer=null,statusT=null;
@@ -11647,4 +11647,5 @@ function startAdmin(editorBox){
 <script src="/ships.js"></script>
 <script src="/quiz.js"></script>
 <script src="/ogloszenie.js"></script>
+<script src="/obecnosc.js"></script>
 </body></html>

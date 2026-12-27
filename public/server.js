@@ -405,12 +405,16 @@ mountAdmin(app, {
   getClientIp: req => normalizeIp(req.ip),
   onBan: () => kickBannedSockets(),
   getLive: () => {
-    let searching = 0, matched = 0;
+    let searching = 0, matched = 0, women = 0, men = 0, random = 0;
     for (const s of io.sockets.sockets.values()) {
+      if (s.data.statGender === "female") women++;
+      else if (s.data.statGender === "male") men++;
+      if (s.data.statRandom) random++;
       if (s.data.state === "searching" || s.data.state === "waiting") searching++;
       else if (s.data.state === "matched") matched++;
     }
-    return { online: io.sockets.sockets.size, searching, chats: Math.floor(matched / 2) };
+    const online = io.sockets.sockets.size;
+    return { online, searching, chats: Math.floor(matched / 2), women, men, random, unknown: online - women - men };
   },
   announce: text => {
     io.emit("announcement", { text });
@@ -912,6 +916,7 @@ io.on("connection", socket => {
       recording: createLimiter(6, 10000),
       voice: createLimiter(3, 10000),
       find: createLimiter(10, 10000),
+      presence: createLimiter(20, 10000),
       report: createLimiter(5, 60000)
     }
   };
@@ -944,6 +949,13 @@ io.on("connection", socket => {
     }
 
     socket.data.profileGif = profileGif(data.profileGif);
+  });
+
+  // Tylko do liczników w panelu admina (bez wpływu na dobieranie).
+  socket.on("presence", data => {
+    if (!data || typeof data !== "object" || !socket.data.limits.presence()) return;
+    socket.data.statGender = normalizeGender(data.gender);
+    socket.data.statRandom = data.seeking === "random";
   });
 
   socket.on("find", () => {

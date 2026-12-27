@@ -81,7 +81,11 @@
     var wrap = el("div", { class: "wrap" }, null, screen);
     var top = el("div", { class: "top" }, null, wrap);
     el("h1", null, "Chatski · panel administratora", top);
-    button("✕ Zamknij", "", hide, top);
+    button("✕ Zamknij", "", function () {
+      hide();
+      // Po zamknięciu panelu rysunki i napisy admina znikają.
+      if (window.ChatskiDraw && window.ChatskiDraw.wipe) window.ChatskiDraw.wipe();
+    }, top);
     return wrap;
   }
 
@@ -135,10 +139,20 @@
       values[s[0]] = el("b", null, "–", box);
       el("span", null, s[1], box);
     });
+    el("h2", null, "👥 Kto jest online", wrap);
+    var genders = el("section", { class: "stats" }, null, wrap);
+    [["women", "👩 kobiet"], ["men", "👨 mężczyzn"], ["random", "🎲 losowo"]].forEach(function (s) {
+      var box = el("div", { class: "stat" }, null, genders);
+      values[s[0]] = el("b", null, "–", box);
+      el("span", null, s[1], box);
+    });
+    var note = el("div", { class: "meta" }, "", wrap);
+    note.style.margin = "-4px 0 12px";
     function live() {
       if (!host || host.style.display === "none") return;
       api("GET", "live").then(function (d) {
         for (var k in values) values[k].textContent = d[k];
+        note.textContent = "Bez wybranej płci: " + d.unknown + ". „Losowo” to osoby z taką opcją w polu „Szukam” (liczone też wg płci).";
       }).catch(function () {
         for (var k in values) values[k].textContent = "–";
       });
@@ -158,6 +172,12 @@
         text.value = "";
         info.textContent = "Wysłano. Połączonych: " + d.sent + ".";
       }).catch(fail).then(function () { send.disabled = false; });
+    }, row);
+    var cancel = button("✕ Usuń ogłoszenie", "danger", function () {
+      cancel.disabled = true;
+      api("POST", "announce/cancel", {}).then(function () {
+        info.textContent = "Ogłoszenie usunięte z ekranów.";
+      }).catch(fail).then(function () { cancel.disabled = false; });
     }, row);
     var info = el("span", { class: "meta" }, "Zobaczą je osoby, które mają teraz otwarty czat.", row);
 

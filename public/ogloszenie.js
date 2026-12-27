@@ -9,8 +9,8 @@
 
   socket.on("announcement", function (data) {
     var text = data && typeof data.text === "string" ? data.text : "";
-    if (!text) return;
     hide();
+    if (!text) return;
     box = document.createElement("div");
     box.id = "announcement";
     box.setAttribute("role", "alert");

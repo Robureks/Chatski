@@ -162,6 +162,11 @@ module.exports = function mountAdmin(app, { store, getClientIp, onBan, getLive, 
     res.json({ ok: store.removeBan(kind, value) });
   });
 
+  // Pusty tekst zdejmuje ogłoszenie z ekranów.
+  router.post("/api/announce/cancel", requireAjax, json, (req, res) => {
+    res.json({ ok: true, sent: announce("") });
+  });
+
   app.use("/admin", router);
 };
 
