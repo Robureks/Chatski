@@ -5602,6 +5602,50 @@ html body:not(.light-mode) #chatScreen .chat-person #personAvatar{
   box-shadow:0 0 0 2px rgba(196,181,253,.95),0 0 12px 2px rgba(167,139,250,.75),0 0 26px rgba(167,139,250,.45)!important;
 }
 </style>
+<style id="chatMenuStyle">
+/* Warstwa: wygrywa ze starymi stylami menu, ale przegrywa z edytorem kolorów (chatskiUser). */
+@layer chatskiUser, chatskiMenu;
+@layer chatskiMenu{
+#chatScreen #chatMenu{flex-direction:column!important;align-items:stretch!important;gap:8px!important;width:max-content!important;height:auto!important;max-height:none!important;padding:8px!important}
+#chatMenu #reportBtn,#chatMenu #blockBtn,#chatMenu #autoNextBtn{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:100%!important;min-width:190px!important;min-height:46px!important;padding:8px 14px!important;border-radius:12px!important;border:2px solid!important;font-weight:700!important;line-height:1.2!important;text-align:center!important;transition:filter .15s}
+#chatMenu #autoNextBtn{background:#374151!important;border-color:#6b7280!important;color:#9ca3af!important;-webkit-text-fill-color:#9ca3af!important;box-shadow:none!important}
+#chatMenu button i{display:flex!important;flex:none}
+#chatMenu button svg{color:inherit!important}
+#chatMenu #autoNextBtn i{opacity:.7}
+#chatMenu #autoNextBtn.on i{opacity:1}
+#chatMenu #reportBtn:hover,#chatMenu #blockBtn:hover,#chatMenu #autoNextBtn:hover{filter:brightness(1.15)}
+
+#reportModal .report-option,#blockModal #confirmBlockBtn{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;min-height:46px!important;padding:8px 16px!important;border-radius:12px!important;font-weight:700!important}
+#blockModal #confirmBlockBtn{justify-content:center!important}
+#reportModal .modal{max-height:92vh;overflow-y:auto}
+#reportOwn:not([hidden]){display:grid;gap:8px;margin:8px 0}
+#reportOwnText{width:100%;box-sizing:border-box;resize:none;padding:10px;border-radius:12px;border:2px solid #94a3b8;background:#0f172a;color:#fff;font:500 16px system-ui}
+#reportOwnSend{min-height:44px;border-radius:12px;border:2px solid #818cf8;background:#4338ca;color:#fff;font-weight:700;cursor:pointer}
+html body.light-mode #reportModal #reportOwnText{background:#fff!important;color:#111827!important;-webkit-text-fill-color:#111827!important;border:2px solid #475569!important}
+body.light-mode #reportOwnSend{background:#4f46e5;border-color:#3730a3}
+#reportModal .modal-title,#blockModal .modal-title{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important}
+#reportModal svg.mi,#blockModal svg.mi{flex:none;color:inherit!important}
+html body #chatMenu #reportBtn{background:#3b2a06!important;border:2px solid #fbbf24!important;color:#fde68a!important;-webkit-text-fill-color:#fde68a!important;box-shadow:0 0 9px #fbbf2466!important}
+html body.light-mode #chatMenu #reportBtn{background:#fef3c7!important;border:2px solid #b45309!important;color:#78350f!important;-webkit-text-fill-color:#78350f!important;box-shadow:0 2px 6px #b4530933!important}
+html body #chatMenu #blockBtn{background:#3f0d14!important;border:2px solid #f87171!important;color:#fecaca!important;-webkit-text-fill-color:#fecaca!important;box-shadow:0 0 9px #f8717166!important}
+html body.light-mode #chatMenu #blockBtn{background:#fee2e2!important;border:2px solid #b91c1c!important;color:#7f1d1d!important;-webkit-text-fill-color:#7f1d1d!important;box-shadow:0 2px 6px #b91c1c33!important}
+html body #chatMenu #autoNextBtn.on{background:#064e3b!important;border:2px solid #34d399!important;color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;box-shadow:0 0 9px #34d39966!important}
+html body.light-mode #chatMenu #autoNextBtn.on{background:#d1fae5!important;border:2px solid #047857!important;color:#064e3b!important;-webkit-text-fill-color:#064e3b!important;box-shadow:0 2px 6px #04785733!important}
+html body #reportModal [data-reason="obrazliwe_zachowanie"]{background:#3d1d08!important;border:2px solid #fb923c!important;color:#fed7aa!important;-webkit-text-fill-color:#fed7aa!important;box-shadow:0 0 9px #fb923c66!important}
+html body.light-mode #reportModal [data-reason="obrazliwe_zachowanie"]{background:#ffedd5!important;border:2px solid #c2410c!important;color:#7c2d12!important;-webkit-text-fill-color:#7c2d12!important;box-shadow:0 2px 6px #c2410c33!important}
+html body #reportModal [data-reason="nieodpowiednie_tresci"]{background:#3b2a06!important;border:2px solid #fbbf24!important;color:#fde68a!important;-webkit-text-fill-color:#fde68a!important;box-shadow:0 0 9px #fbbf2466!important}
+html body.light-mode #reportModal [data-reason="nieodpowiednie_tresci"]{background:#fef3c7!important;border:2px solid #b45309!important;color:#78350f!important;-webkit-text-fill-color:#78350f!important;box-shadow:0 2px 6px #b4530933!important}
+html body #reportModal [data-reason="spam"]{background:#082f49!important;border:2px solid #38bdf8!important;color:#bae6fd!important;-webkit-text-fill-color:#bae6fd!important;box-shadow:0 0 9px #38bdf866!important}
+html body.light-mode #reportModal [data-reason="spam"]{background:#e0f2fe!important;border:2px solid #0369a1!important;color:#0c4a6e!important;-webkit-text-fill-color:#0c4a6e!important;box-shadow:0 2px 6px #0369a133!important}
+html body #reportModal [data-reason="reklama"]{background:#2e1065!important;border:2px solid #c084fc!important;color:#e9d5ff!important;-webkit-text-fill-color:#e9d5ff!important;box-shadow:0 0 9px #c084fc66!important}
+html body.light-mode #reportModal [data-reason="reklama"]{background:#f3e8ff!important;border:2px solid #7e22ce!important;color:#581c87!important;-webkit-text-fill-color:#581c87!important;box-shadow:0 2px 6px #7e22ce33!important}
+html body #reportModal [data-reason="inne"]{background:#1e293b!important;border:2px solid #94a3b8!important;color:#e2e8f0!important;-webkit-text-fill-color:#e2e8f0!important;box-shadow:0 0 9px #94a3b866!important}
+html body.light-mode #reportModal [data-reason="inne"]{background:#e2e8f0!important;border:2px solid #475569!important;color:#1e293b!important;-webkit-text-fill-color:#1e293b!important;box-shadow:0 2px 6px #47556933!important}
+html body #blockModal #confirmBlockBtn{background:#3f0d14!important;border:2px solid #f87171!important;color:#fecaca!important;-webkit-text-fill-color:#fecaca!important;box-shadow:0 0 9px #f8717166!important}
+html body.light-mode #blockModal #confirmBlockBtn{background:#fee2e2!important;border:2px solid #b91c1c!important;color:#7f1d1d!important;-webkit-text-fill-color:#7f1d1d!important;box-shadow:0 2px 6px #b91c1c33!important}
+html body.light-mode #chatMenu #autoNextBtn:not(.on){background:#e5e7eb!important;border:2px solid #9ca3af!important;color:#6b7280!important;-webkit-text-fill-color:#6b7280!important;box-shadow:none!important}
+}
+</style>
 </head>
 
 <body __processed_d71fbc74-a9f9-4856-9a44-a1ae566cc9cf__="true" bis_register="W3sibWFzdGVyIjp0cnVlLCJleHRlbnNpb25JZCI6ImVwcGlvY2VtaG1ubGJoanBsY2drb2ZjaWllZ29tY29uIiwiYWRibG9ja2VyU3RhdHVzIjp7IkRJU1BMQVkiOiJlbmFibGVkIiwiRkFDRUJPT0siOiJlbmFibGVkIiwiVFdJVFRFUiI6ImVuYWJsZWQiLCJSRURESVQiOiJlbmFibGVkIiwiUElOVEVSRVNUIjoiZW5hYmxlZCIsIklOU1RBR1JBTSI6ImVuYWJsZWQiLCJUSUtUT0siOiJkaXNhYmxlZCIsIkxJTktFRElOIjoiZW5hYmxlZCIsIkNPTkZJRyI6ImRpc2FibGVkIn0sInZlcnNpb24iOiIyLjMuMCIsInNjb3JlIjoyMDMwMDB9XQ==" class="light-mode" style="">
@@ -5884,9 +5928,9 @@ Połączono
 <div class="chat-menu-wrap" bis_skin_checked="1">
 <button id="chatMenuBtn" class="header-icon-btn" type="button" aria-label="Więcej opcji" title="Więcej opcji">⋮</button>
 <div id="chatMenu" class="chat-menu" bis_skin_checked="1">
-<button id="reportBtn" type="button">🚩 Zgłoś</button>
-<button id="blockBtn" type="button">🚫 Zablokuj</button>
-<button id="autoNextBtn" type="button">🔁 Auto-szukanie</button>
+<button id="reportBtn" type="button"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8 7.5 9.5 4.3-1.500 7.500-4.900 7.500-9.500V6Z"/><path d="M12 8v5M12 16.500v.01"/></svg></i><span>Zgłoś</span></button>
+<button id="blockBtn" type="button"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="3.500"/><path d="M3.500 20c.5-4 3-6 6.500-6 1 0 2 .2 2.800.6"/><circle cx="17" cy="17" r="4.500"/><path d="m13.900 13.900 6.200 6.200"/></svg></i><span>Zablokuj</span></button>
+<button id="autoNextBtn" type="button"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="3.500"/><path d="m13.700 13.700 3 3"/><path d="M20.500 9.500A9 9 0 0 0 4.500 6.500M4 3v4h4M3.500 14.500a9 9 0 0 0 16 3M20 21v-4h-4"/></svg></i><span>Automatyczne<br>Wyszukiwanie</span></button>
 </div>
 </div>
 
@@ -6042,32 +6086,27 @@ if(window.ResizeObserver)new ResizeObserver(lh).observe(m);
 <div class="modal" bis_skin_checked="1">
 
 <div class="modal-title" bis_skin_checked="1">
-🚩 Zgłoś użytkownika
+<svg class="mi" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8 7.5 9.5 4.3-1.500 7.500-4.900 7.500-9.500V6Z"/><path d="M12 8v5M12 16.500v.01"/></svg> Zgłoś użytkownika
 </div>
 
 <div class="modal-text" bis_skin_checked="1">
 Wybierz powód zgłoszenia. Zgłoszenie zostanie przekazane do serwera.
 </div>
 
-<button class="report-option" data-reason="obrazliwe_zachowanie">
-1. 😡 Obraźliwe zachowanie
-</button>
+<button class="report-option" data-reason="obrazliwe_zachowanie"><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m7.5 8.5 3 1.5M16.5 8.5l-3 1.5M8.5 16.5c2-2 5-2 7 0"/></svg><span>Obraźliwe zachowanie</span></button>
 
-<button class="report-option" data-reason="nieodpowiednie_tresci">
-2. ⚠️ Nieodpowiednie treści
-</button>
+<button class="report-option" data-reason="nieodpowiednie_tresci"><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.8 20h18.4Z"/><path d="M12 10v4.500M12 17.500v.01"/></svg><span>Nieodpowiednie treści</span></button>
 
-<button class="report-option" data-reason="spam">
-3. 📢 Spam
-</button>
+<button class="report-option" data-reason="spam"><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4h4l9 5V5l-9 5Z"/><path d="m7 14 1.500 6h3L10 15M19 9c1.500 1.500 1.500 4.500 0 6"/></svg><span>Spam</span></button>
 
-<button class="report-option" data-reason="reklama">
-4. 💰 Reklama
-</button>
+<button class="report-option" data-reason="reklama"><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v8l9 9 9-9-9-9H4Z"/><circle cx="8" cy="8.500" r="1.500"/></svg><span>Reklama</span></button>
 
-<button class="report-option" data-reason="inne">
-5. ❓ Inne
-</button>
+<button class="report-option" data-reason="inne"><svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .9-1 1.700M12 17v.01"/></svg><span>Inne</span></button>
+
+<div id="reportOwn" hidden>
+<textarea id="reportOwnText" maxlength="200" rows="3" placeholder="Napisz własny powód…" aria-label="Własny powód zgłoszenia"></textarea>
+<button id="reportOwnSend" type="button">Wyślij zgłoszenie</button>
+</div>
 
 <button id="reportCancelBtn" class="modal-cancel" type="button">
 Anuluj </button>
@@ -6081,7 +6120,7 @@ Anuluj </button>
 <div class="modal" bis_skin_checked="1">
 
 <div class="modal-title" bis_skin_checked="1">
-🚫 Zablokować użytkownika?
+<svg class="mi" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="3.500"/><path d="M3.500 20c.5-4 3-6 6.500-6 1 0 2 .2 2.800.6"/><circle cx="17" cy="17" r="4.500"/><path d="m13.900 13.900 6.200 6.200"/></svg> Zablokować użytkownika?
 </div>
 
 <div class="modal-text" bis_skin_checked="1">
@@ -6089,7 +6128,7 @@ Po zablokowaniu rozmowa zostanie zakończona i użytkownik nie będzie mógł by
 </div>
 
 <button id="confirmBlockBtn" class="report-option" type="button">
-🚫 Tak, zablokuj </button>
+<svg class="mi" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="3.500"/><path d="M3.500 20c.5-4 3-6 6.500-6 1 0 2 .2 2.800.6"/><circle cx="17" cy="17" r="4.500"/><path d="m13.900 13.900 6.200 6.200"/></svg><span>Tak, zablokuj</span> </button>
 
 <button id="blockCancelBtn" class="modal-cancel" type="button">
 Anuluj </button>
@@ -9392,7 +9431,7 @@ if(gifRowBtn){gifRowBtn.addEventListener("click",function(){gifBtn.click();});}
 var autoNext=localStorage.getItem("chatskiAutoNext")==="on";
 var autoNextBtn=document.getElementById("autoNextBtn");
 function renderAutoNext(){
- if(autoNextBtn){autoNextBtn.textContent=autoNext?"🔁 Auto-szukanie ✓":"🔁 Auto-szukanie";autoNextBtn.classList.toggle("on",autoNext);autoNextBtn.setAttribute("aria-pressed",autoNext?"true":"false");}
+ if(autoNextBtn){autoNextBtn.innerHTML='<i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="3.500"/><path d="m13.700 13.700 3 3"/><path d="M20.500 9.500A9 9 0 0 0 4.500 6.500M4 3v4h4M3.500 14.500a9 9 0 0 0 16 3M20 21v-4h-4"/></svg></i><span>Automatyczne<br>Wyszukiwanie</span>';autoNextBtn.classList.toggle("on",autoNext);autoNextBtn.setAttribute("aria-pressed",autoNext?"true":"false");}
 }
 renderAutoNext();
 if(autoNextBtn){
@@ -9695,6 +9734,9 @@ document.body.classList.add(
 
 function closeReportModal(){
 
+document.getElementById("reportOwn").hidden=true;
+document.getElementById("reportOwnText").value="";
+
 reportModal.classList.remove(
 "open"
 );
@@ -9704,6 +9746,12 @@ document.body.classList.remove(
 );
 
 }
+
+document.getElementById("reportOwnSend").addEventListener("click",function(){
+socket.emit("report-user",{reason:"inne",details:document.getElementById("reportOwnText").value.trim(),partnerId:currentPartnerId});
+closeReportModal();
+showToast("🚩 Zgłoszenie zostało wysłane.");
+});
 
 reportCancelBtn.addEventListener(
 "click",
@@ -9738,6 +9786,15 @@ function(){
 
 const reason=
 button.dataset.reason;
+
+/* „Inne” najpierw otwiera pole na własny powód */
+if(reason==="inne"){
+var own=document.getElementById("reportOwn");
+own.hidden=false;
+document.getElementById("reportOwnText").focus();
+own.scrollIntoView({block:"nearest"});
+return;
+}
 
 socket.emit(
 "report-user",

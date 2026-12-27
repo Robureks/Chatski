@@ -133,7 +133,7 @@ module.exports = function mountAdmin(app, { store, getClientIp, onBan, getLive, 
     const body = req.body || {};
     const days = Number(body.days);
     const durationDays = Number.isFinite(days) && days > 0 ? Math.min(days, 3650) : null; // null = na stałe
-    const reason = typeof body.reason === "string" && body.reason ? body.reason : `zgłoszenie #${id}: ${report.reason}`;
+    const reason = typeof body.reason === "string" && body.reason ? body.reason : `zgłoszenie #${id}: ${report.reason.split(":")[0]}`;
 
     const banned = [];
 

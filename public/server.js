@@ -1076,9 +1076,15 @@ io.on("connection", socket => {
         ? data.reason
         : "inne";
 
+    // Własny opis (tylko przy „inne”): bez nowych linii, najwyżej 200 znaków.
+    const details =
+      reason === "inne" && data && typeof data.details === "string"
+        ? data.details.replace(/\s+/g, " ").trim().slice(0, 200)
+        : "";
+
     try {
       store.addReport({
-        reason,
+        reason: details ? `inne: ${details}` : reason,
         reporter: socket.data.clientId,
         reported: partner.data.clientId,
         reportedIpHash: partner.data.ipHash,
