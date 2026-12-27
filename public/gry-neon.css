@@ -17,3 +17,65 @@
   /* jaśniejsze tło potrzebuje ciemniejszych ikon */
   html body.light-mode svg.gi { filter: brightness(.72) saturate(1.4) drop-shadow(0 0 3px var(--g)); }
 }
+
+/* Czytelność gier: kontrast tekstu i stanów w obu motywach. */
+@layer chatskiMenu {
+  /* przyciski główne: zawsze biały napis na fiolecie */
+  html body #csg .csg-btn:not(.s), html body.light-mode #csg .csg-btn:not(.s) { color: #fff !important; -webkit-text-fill-color: #fff !important; background: linear-gradient(135deg, #4f46e5, #7c3aed) !important; }
+  html body #csg .csg-btn:disabled, html body.light-mode #csg .csg-btn:disabled { opacity: 1 !important; background: #3a3658 !important; color: #c4c1dc !important; -webkit-text-fill-color: #c4c1dc !important; border-color: #6b6790 !important; box-shadow: none !important; cursor: default; }
+  html body.light-mode #csg .csg-btn:disabled { background: #e5e2ee !important; color: #5b5670 !important; -webkit-text-fill-color: #5b5670 !important; border-color: #b9b4cc !important; }
+  html body.light-mode #csg .csg-btn.s { background: #f1eafd !important; color: #2e1065 !important; -webkit-text-fill-color: #2e1065 !important; }
+
+  /* opisy, status, tablica wyników */
+  html body #csg .csg-card span { opacity: 1 !important; color: #c7cbf0 !important; }
+  html body.light-mode #csg .csg-card span { color: #4c3d7a !important; }
+  html body #csg .csg-note { opacity: 1 !important; color: #c7cbf0 !important; }
+  html body.light-mode #csg .csg-note { color: #4c1d95 !important; }
+  html body.light-mode #csg .csg-st:not(.me) { background: #f1eafd !important; border-color: #a78bda !important; }
+  html body #csg .csg-dr { align-self: stretch !important; width: auto !important; max-width: none !important; margin: 0 !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
+  html body #csg .csg-dr.me { background: #14532d !important; }
+  html body.light-mode #csg .csg-dr { background: #f1eafd !important; color: #2e1065 !important; -webkit-text-fill-color: #2e1065 !important; }
+  html body.light-mode #csg .csg-dr.me { background: #bbf7d0 !important; color: #14532d !important; -webkit-text-fill-color: #14532d !important; }
+  html body.light-mode #csg .csg-dcv { border: 1px solid #a78bda; }
+
+  /* wisielec */
+  html body #csg .csg-hm .gl { opacity: 1 !important; stroke: #a5b4fc !important; }
+  html body.light-mode #csg .csg-hm .gl { stroke: #5b4a8a !important; }
+  html body #csg .csg-hmin::placeholder { opacity: 1 !important; color: #b9bce0 !important; -webkit-text-fill-color: #b9bce0 !important; }
+  html body.light-mode #csg .csg-hmin::placeholder { color: #6a5a93 !important; -webkit-text-fill-color: #6a5a93 !important; }
+  html body #csg .csg-key.ok { background: #15803d !important; color: #fff !important; border-color: #4ade80 !important; }
+  html body #csg .csg-key.bad { opacity: 1 !important; background: #7f1d1d !important; color: #fecaca !important; border-color: #f87171 !important; text-decoration: line-through; }
+  html body.light-mode #csg .csg-key.ok { background: #bbf7d0 !important; color: #14532d !important; border-color: #15803d !important; }
+  html body.light-mode #csg .csg-key.bad { background: #fecaca !important; color: #7f1d1d !important; border-color: #b91c1c !important; }
+
+  /* memory: odkryte pary (niebieskie = gracz 1, różowe = gracz 2) */
+  html body #csg .csg-mc.m0 { background: #0369a1 !important; }
+  html body #csg .csg-mc.m1 { background: #be185d !important; }
+  html body.light-mode #csg .csg-mc.m0 { background: #7dd3fc !important; }
+  html body.light-mode #csg .csg-mc.m1 { background: #f9a8d4 !important; }
+
+  /* quiz */
+  html body #qz .card p { color: #dfe1ff !important; -webkit-text-fill-color: #dfe1ff !important; }
+  html body.light-mode #qz .card p { color: #4c3d7a !important; -webkit-text-fill-color: #4c3d7a !important; }
+  html body #qz .top button { background: #2b2650 !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
+  html body.light-mode #qz .top button { background: #fff5fb !important; color: #2e1065 !important; -webkit-text-fill-color: #2e1065 !important; }
+  html body #qz .sc div, html body #qz .sc b { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+  html body #qz .sc div { background: #be185d !important; }
+  html body #qz .sc div + div { background: #0369a1 !important; }
+  html body #qz .tally { background: #2b2650 !important; }
+  html body.light-mode #qz .tally { background: #f1eafd !important; }
+  html body.light-mode #qz .bar { background: #e6def8 !important; }
+  html body.light-mode #qz .bar i { background: #d97706 !important; }
+  html body #qz .msg { align-self: stretch !important; width: auto !important; max-width: none !important; margin: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; text-align: center !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
+  html body.light-mode #qz .msg { color: #2e1065 !important; -webkit-text-fill-color: #2e1065 !important; }
+  html body #qz .an button { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+  html body #qz .an button:nth-child(1) { background: #c81e3a !important; }
+  html body #qz .an button:nth-child(3) { background: #7e22ce !important; }
+  html body #qz .an button.ok { background: #15803d !important; border-color: #fff !important; outline: 4px solid #22c55e !important; }
+  html body #qz .an button.ok::after { content: "  ✓"; }
+  html body #qz .an button.bad { filter: none !important; background: #450a0a !important; border-color: #f87171 !important; }
+  html body #qz .an button.bad::after { content: "  ✗"; }
+  html body #qz .an:has(.ok) button:not(.ok):not(.bad) { opacity: .6; }
+  html body.light-mode #qz .an:has(.ok) button:not(.ok):not(.bad) { opacity: .85; }
+  html body #qz button.go, html body.light-mode #qz button.go { color: #1b0b33 !important; -webkit-text-fill-color: #1b0b33 !important; }
+}
