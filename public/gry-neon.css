@@ -79,3 +79,11 @@
   html body.light-mode #qz .an:has(.ok) button:not(.ok):not(.bad) { opacity: .85; }
   html body #qz button.go, html body.light-mode #qz button.go { color: #1b0b33 !important; -webkit-text-fill-color: #1b0b33 !important; }
 }
+
+/* Jasny motyw: pastelowe tło okien zamiast bieli. */
+@layer chatskiMenu {
+  html body.light-mode #csg .csg-box, html body.light-mode #qz .card { background: radial-gradient(circle at 0% 0%, #d9ccff 0%, transparent 55%), radial-gradient(circle at 100% 35%, #ffcfe8 0%, transparent 55%), radial-gradient(circle at 20% 100%, #c5e8ff 0%, transparent 60%), #efe6ff !important; }
+  html body.light-mode #csg .csg-card { background: rgba(255,255,255,.68) !important; }
+  html body.light-mode #csg .csg-st:not(.me) { background: rgba(255,255,255,.7) !important; }
+  html body.light-mode #qz .tally { background: rgba(255,255,255,.7) !important; }
+}
