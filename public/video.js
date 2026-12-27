@@ -22,7 +22,8 @@
     #ytAsk button{background:#6366f1;color:#fff;border:0;cursor:pointer}
     #ytAsk button.x{background:#4b5068}` }));
 
-  const btn = $("button", { id: "videoBtn", type: "button", textContent: "▶", title: "Wyślij film z YouTube" });
+  const btn = $("button", { id: "videoBtn", type: "button", title: "Wyślij film z YouTube",
+    innerHTML: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" style="display:block;flex:none"><path d="M8.5 5 19.5 12 8.5 19Z"/></svg>' });
   btn.setAttribute("aria-label", btn.title);
   games.after(btn);
 
@@ -36,7 +37,8 @@
   };
   new MutationObserver(layout).observe(header, { childList: true });
   layout();
-  imp(btn, { "grid-column": "3", "grid-row": "1", padding: "0", cursor: "pointer" });
+  imp(btn, { "grid-column": "3", "grid-row": "1", padding: "0", cursor: "pointer",
+    display: "inline-flex", "align-items": "center", "justify-content": "center" });
   // Wygląd kopiowany z przycisku gier, żeby pasował w obu motywach.
   const size = () => {
     const s = getComputedStyle(games);
