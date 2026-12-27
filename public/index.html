@@ -10171,16 +10171,16 @@ if(document.getElementById("startScreen") &&
   // rozmówca zgłosi status AFK.
   var statusObserver = new MutationObserver(function () {
     var currentText = (statusTextEl.textContent || "").trim();
-    if (currentText === lastStatusText) return;
+    if (currentText === lastStatusText && !/^(Połączono|Połączenie przywrócone)/.test(currentText)) return;
     lastStatusText = currentText;
     if (connectedTimer) clearTimeout(connectedTimer);
-    if (currentText === "Połączono!" || currentText === "Połączono") {
+    if (currentText === "Połączono!" || currentText === "Połączono" || currentText === "Połączenie przywrócone") {
       statusEl.style.display = "inline-flex";
       connectedTimer = setTimeout(function () {
-        if (!remoteAfk && /^(Połączono!?|Połączono)$/.test((statusTextEl.textContent || "").trim())) {
+        if (!remoteAfk && /^(Połączono!?|Połączenie przywrócone)$/.test((statusTextEl.textContent || "").trim())) {
           statusEl.style.display = "none";
         }
-      }, 5000);
+      }, currentText === "Połączenie przywrócone" ? 3000 : 5000);
     }
   });
   statusObserver.observe(statusTextEl, {
@@ -11668,6 +11668,7 @@ function startAdmin(editorBox){
 })();
 </script>
 
+<script src="/criteria.js"></script>
 <script src="/ships.js"></script>
 <script src="/quiz.js"></script>
 </body></html>
