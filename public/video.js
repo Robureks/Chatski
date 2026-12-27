@@ -12,6 +12,9 @@
     #ytBox{position:fixed;z-index:900;display:none;background:#000;border:2px solid #818cf8;border-radius:14px;overflow:hidden}
     #ytBox iframe{display:block;width:100%;height:100%;border:0}
     #ytBox button{position:absolute;top:6px;right:6px;width:30px;height:30px;border:0;border-radius:9px;background:#000c;color:#fff;cursor:pointer}
+    #ytBox .min{right:42px}
+    #ytBox.mini{border:0;opacity:0;pointer-events:none;visibility:hidden}
+    #ytBack{position:fixed;z-index:900;display:none;height:34px;border:2px solid #818cf8;border-radius:11px;background:#1a1c38;color:#fff;font:700 13px system-ui;cursor:pointer}
     #ytAsk{position:fixed;inset:0;z-index:100001;display:none;align-items:center;justify-content:center;padding:16px;background:#000a}
     #ytAsk div{width:100%;max-width:380px;padding:18px;border-radius:18px;background:#1a1c38;color:#fff;display:grid;gap:10px}
     #ytAsk input,#ytAsk button{font:600 15px system-ui;padding:11px;border-radius:11px;border:1px solid #818cf8}
@@ -72,9 +75,12 @@
 
   const box = $("div", { id: "ytBox" });
   document.body.appendChild(box);
-  let timer = null;
+  let timer = null, mini = false;
+  const back = $("button", { id: "ytBack", type: "button", textContent: "▶ Pokaż film od rozmówcy", onclick: () => { mini = false; fit(); } });
+  document.body.appendChild(back);
   function hide() {
     clearInterval(timer);
+    mini = false; back.style.display = "none"; box.classList.remove("mini");
     box.style.display = "none"; box.innerHTML = "";
     if (area) area.style.removeProperty("padding-top");
   }
@@ -82,8 +88,11 @@
     const r = area.getBoundingClientRect();
     if (!r.width) return hide(); // wyjście z ekranu czatu
     const h = Math.min(r.width * 9 / 16, r.height * 0.6);
+    // Po zwinięciu odtwarzacz jest tylko ukryty (nie usunięty), więc dźwięk gra dalej.
     Object.assign(box.style, { display: "block", left: r.left + "px", top: r.top + "px", width: r.width + "px", height: h + "px" });
-    imp(area, { "padding-top": h + 8 + "px" });
+    box.classList.toggle("mini", mini);
+    Object.assign(back.style, { display: mini ? "block" : "none", left: r.left + "px", top: r.top + "px", width: r.width + "px" });
+    imp(area, { "padding-top": (mini ? 34 : h) + 8 + "px" });
   }
   socket.on("youtube", data => {
     if (!area || !data || data.sender === socket.id || !/^[\w-]{11}$/.test(data.id)) return;
@@ -91,7 +100,8 @@
     const frame = $("iframe", { src: "https://www.youtube-nocookie.com/embed/" + data.id + "?playsinline=1", title: "Film od rozmówcy",
       allow: "encrypted-media; picture-in-picture; fullscreen", allowFullscreen: true, referrerPolicy: "strict-origin-when-cross-origin" });
     const x = $("button", { type: "button", textContent: "✕", title: "Zamknij film", onclick: hide });
-    box.append(frame, x);
+    const min = $("button", { type: "button", className: "min", textContent: "—", title: "Zwiń (film gra dalej)", onclick: () => { mini = true; fit(); } });
+    box.append(frame, min, x);
     fit();
     timer = setInterval(fit, 300);
   });
