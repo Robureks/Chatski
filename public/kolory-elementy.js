@@ -3,9 +3,9 @@
 (function () {
   "use strict";
 
-  var PROPS = [["text", "Napis"], ["bg", "Tło"], ["border", "Ramka i poświata"], ["icon", "Ikona"], ["hint", "Tekst podpowiedzi"]];
+  var PROPS = [["text", "Napis"], ["bg", "Tło"], ["border", "Ramka i poświata"], ["neon", "Neonowa obwódka"], ["icon", "Ikona"], ["hint", "Tekst podpowiedzi"]];
   // Ten sam wzorzec sprawdza serwer (kolory-server.js).
-  var KEY = /^el\|(text|bg|border|icon|hint)\|[A-Za-z0-9_\-#. >()=\[\]":]{1,400}$/;
+  var KEY = /^el\|(text|bg|border|neon|icon|hint)\|[A-Za-z0-9_\-#. >()=\[\]":]{1,400}$/;
   var HEX = /^#[0-9a-f]{6}$/i;
   // Klasy opisujące chwilowy stan – nie mogą trafić do selektora, bo kolor znikałby po zmianie stanu.
   var STATE = /^(active|show|showing|open|opened|hidden|visible|hide|sel|selected|snd-on|snd-off|recording|light-mode|in-chat-header|afk-status|boot-hide|flash|pulse|new|is-.*|has-.*)$/;
@@ -33,6 +33,9 @@
         out += s + " option{background:" + v + " !important}";
       } else if (prop === "border") {
         out += d + "{border-color:" + v + " !important;box-shadow:0 0 9px rgba(" + rgb + ",.55),inset 0 0 0 1px " + v + " !important}";
+      } else if (prop === "neon") {
+        // Sam box-shadow (i kolor ramki), żeby układ się nie przesuwał.
+        out += d + "{border-color:" + v + " !important;box-shadow:0 0 0 2px " + v + ",0 0 8px " + v + ",0 0 18px rgba(" + rgb + ",.75),inset 0 0 8px rgba(" + rgb + ",.6) !important}";
       } else if (prop === "icon") {
         out += d + "{--ic:" + v + " !important}";
         out += d + " .ci{--ic:" + v + " !important;background-color:" + v + " !important}";
@@ -94,6 +97,7 @@
 
   function currentColor(el, prop) {
     if (prop === "bg") return toHex(getComputedStyle(el).backgroundColor);
+    if (prop === "neon") return "#00e5ff"; // domyślny kolor neonu
     if (prop === "border") return toHex(getComputedStyle(el).borderTopColor);
     if (prop === "icon") {
       var i = el.querySelector(".ci");
@@ -242,7 +246,7 @@
         hex.maxLength = 7;
         hex.setAttribute("aria-label", p[1] + " – kod koloru");
         picker.value = saved || currentColor(target, p[0]) || "#000000";
-        hex.value = saved || currentColor(target, p[0]) || "brak";
+        hex.value = saved || (p[0] !== "neon" && currentColor(target, p[0])) || "brak";
         function set(v) { colors[mode][key] = v; api.apply(); placeMark(target); }
         picker.oninput = function () { hex.value = picker.value; set(picker.value); };
         hex.oninput = function () {

@@ -9,7 +9,7 @@ const DEFAULT_FILE = path.join(__dirname, "colors.json");
 const FILE = process.env.DATA_DIR ? path.join(process.env.DATA_DIR, "colors.json") : DEFAULT_FILE;
 
 // Nazwy z listy edytora oraz "el|rodzaj|selektor" (dowolny element).
-const KEY_RE = /^((cs|bg|nb|ni|nbg)-[A-Za-z0-9-]+|el\|(text|bg|border|icon|hint)\|[A-Za-z0-9_\-#. >()=\[\]":]{1,400})$/;
+const KEY_RE = /^((cs|bg|nb|ni|nbg)-[A-Za-z0-9-]+|el\|(text|bg|border|neon|icon|hint)\|[A-Za-z0-9_\-#. >()=\[\]":]{1,400})$/;
 
 module.exports = function (app) {
   app.use("/colors", (req, res, next) => {
