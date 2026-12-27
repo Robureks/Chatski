@@ -4922,6 +4922,7 @@ html body.light-mode #chatMenu #autoNextBtn.on{background:#166534!important}
 .header-icon-btn,.theme-toggle{display:flex;align-items:center;justify-content:center}
 /* Minimalizowanie gier */
 .csg-hb{display:flex;gap:6px}
+.csg-hb .csg-x{display:flex;flex-shrink:0;align-items:center;justify-content:center;padding:0;line-height:1}
 #gamesBtn{position:relative}
 #gamesBtn.csg-ping::after{content:"";position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px var(--panel,#121827)}
 /* Przycisk gier: stała ramka, bez mrugania */
@@ -10807,7 +10808,7 @@ if(document.getElementById("startScreen") &&
 })();
 </script>
 
-<div id="csg"><div class="csg-box"><div class="csg-h"><b id="csgT"><svg class="gi" style="--g:#a78bfa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5.500"/><path d="M7 10.500v4M5 12.500h4M16 11v.01M18 14v.01"/></svg> Gry dla dwojga</b><span class="csg-hb"><button class="csg-x" id="csgMin" type="button" title="Minimalizuj – wrócisz przyciskiem 🎮" aria-label="Minimalizuj grę">—</button><button class="csg-x" id="csgX" type="button" title="Zamknij grę" aria-label="Zamknij grę">✕</button></span></div><div id="csgB"></div></div></div>
+<div id="csg"><div class="csg-box"><div class="csg-h"><b id="csgT"><svg class="gi" style="--g:#a78bfa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5.500"/><path d="M7 10.500v4M5 12.500h4M16 11v.01M18 14v.01"/></svg> Gry dla dwojga</b><span class="csg-hb"><button class="csg-x csg-snd" id="csgSnd" type="button">🔊</button><button class="csg-x" id="csgMin" type="button" title="Minimalizuj – wrócisz przyciskiem 🎮" aria-label="Minimalizuj grę">—</button><button class="csg-x" id="csgX" type="button" title="Zamknij grę" aria-label="Zamknij grę">✕</button></span></div><div id="csgB"></div></div></div>
 
 <script id="csg-script">
 (function(){
@@ -10889,6 +10890,13 @@ function reset(){if(S.cur&&S.cur.stop)S.cur.stop();S.cur=null;S.wait=null;S.solo
 var bound=null;function bind(){var so=SK();if(!so||so===bound)return;bound=so;['partner-left','matched','disconnect'].forEach(function(e){so.on(e,reset)})}
 bind();setInterval(bind,2000);
 document.getElementById('csgMin').onclick=close;
+/* Wyciszanie dźwięków gier (osobno od dźwięków czatu). Przyciski .csg-snd są w oknie gier i w quizie. */
+var sndOff=false;try{sndOff=localStorage.getItem('chatskiGameSound')==='off'}catch(e){}
+window.ChatskiGameSound={on:function(){return !sndOff},
+ paint:function(b){var t=sndOff?'Włącz dźwięki gier':'Wycisz dźwięki gier';b.textContent=sndOff?'🔇':'🔊';b.title=t;b.setAttribute('aria-label',t)},
+ toggle:function(){sndOff=!sndOff;try{localStorage.setItem('chatskiGameSound',sndOff?'off':'on')}catch(e){}
+  document.querySelectorAll('.csg-snd').forEach(window.ChatskiGameSound.paint)}};
+var sndB=document.getElementById('csgSnd');window.ChatskiGameSound.paint(sndB);sndB.onclick=window.ChatskiGameSound.toggle;
 document.getElementById('csgX').onclick=function(){if((S.cur||S.wait)&&!S.solo)send('quit');if(S.cur&&S.cur.stop)S.cur.stop();S.cur=null;S.wait=null;S.solo=0;close()};
 /* przycisk obok dźwięku */
 var gb=el('button','header-icon-btn','<span class="ci ci-games"></span>'),hr=document.querySelector('#chatScreen .chat-header-right'),sb=document.getElementById('soundBtn');
