@@ -26,7 +26,7 @@
   #qz .an button:disabled{cursor:default}
   #qz .msg{font-weight:900;font-size:18px;min-height:24px;animation:qzPop .4s}
   #qz .top{align-self:stretch;display:flex;align-items:center;gap:8px}#qz .top b{margin-right:auto;font-size:19px}
-  #qz .top button{width:34px;height:34px;border-radius:11px;border:1px solid #fff5;background:#fff2;color:#fff;font-size:16px;cursor:pointer}
+  #qz .top button{width:34px;height:34px;border-radius:11px;border:1px solid #fff5;background:#fff2;color:#fff;font-size:16px;cursor:pointer;display:flex;flex-shrink:0;align-items:center;justify-content:center;padding:0;line-height:1;text-align:center}
   #qz .go{border:0;border-radius:99px;padding:14px 30px;font:800 18px system-ui;background:#ffd60a;color:#1b0b33;cursor:pointer}
   .qzC{position:fixed;top:-12px;width:10px;height:16px;z-index:100001;pointer-events:none;animation:qzFall 1.6s ease-in forwards}
   @keyframes qzPop{50%{transform:scale(1.12)}}
@@ -61,7 +61,7 @@
       document.body.append(c); setTimeout(() => c.remove(), 2200);
     }
   }
-  let active = false, mini = false; // mini = quiz trwa, ale okno jest schowane
+  let active = false, mini = false, winTimer; // mini = quiz trwa, ale okno jest schowane
   const gamesBtn = () => document.getElementById("gamesBtn");
   function show(...nodes) {
     const top = el("div", "top"), min = el("button", "", "—"), x = el("button", "", "✕");
@@ -82,7 +82,7 @@
     box.replaceChildren(card); active = true;
     if (mini) gamesBtn()?.classList.add("csg-ping"); else box.classList.add("on");
   }
-  function close() { active = mini = false; box.classList.remove("on"); gamesBtn()?.classList.remove("csg-ping"); }
+  function close() { clearTimeout(winTimer); active = mini = false; box.classList.remove("on"); gamesBtn()?.classList.remove("csg-ping"); }
   // Przycisk gier przywraca zminimalizowany quiz (zamiast otwierać listę gier).
   document.addEventListener("click", e => {
     if (!active || !mini || !e.target.closest?.("#gamesBtn")) return;
@@ -154,7 +154,7 @@
       msg.textContent = iClicked ? "💥 Pudło! Punkt dla rywala" : "😤 Rywal był szybszy";
       beep(300, 180); navigator.vibrate?.([40, 40, 40]);
     }
-    if (r.winner) setTimeout(() => {
+    if (r.winner) winTimer = setTimeout(() => {
       const again = el("button", "go", "Rewanż");
       again.onclick = () => { again.textContent = "Czekam na rywala…"; socket.emit("quiz:invite"); };
       const won = r.winner === myId();

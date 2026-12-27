@@ -219,10 +219,12 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = crypto
 module.exports = function quiz(io, socket) {
   const me = () => socket.data.clientId;
   const room = () => socket.data.state === "matched" ? socket.data.room : null;
-  const alive = r => io.sockets.adapter.rooms.has(r);
+  // gra ma sens tylko, gdy w pokoju są obie osoby
+  const alive = r => (io.sockets.adapter.rooms.get(r)?.size || 0) > 1;
 
   function stop(r) { const g = games.get(r); if (g) clearTimeout(g.timer); games.delete(r); }
-  function later(g, ms, fn) { clearTimeout(g.timer); g.timer = setTimeout(() => alive(g.room) ? fn() : stop(g.room), ms); }
+  function abort(r) { stop(r); io.to(r).emit("quiz:closed"); }
+  function later(g, ms, fn) { clearTimeout(g.timer); g.timer = setTimeout(() => alive(g.room) ? fn() : abort(g.room), ms); }
 
   function ask(g) {
     const [text, ...opts] = draw(g.players);
@@ -244,7 +246,7 @@ module.exports = function quiz(io, socket) {
     const w = winsOf(g.players);
     if (winner) w[winner] = (w[winner] || 0) + 1;
     io.to(g.room).emit("quiz:result", { correct: g.cur.correct, choice, by, point, score: g.score, winner, wins: w });
-    if (winner) later(g, 100, () => stop(g.room));
+    if (winner) stop(g.room);
     else later(g, 2200, () => ask(g));
   }
 
@@ -275,6 +277,14 @@ module.exports = function quiz(io, socket) {
     const r = room(), g = r && games.get(r);
     if (!g || !g.open || !d || d.id !== g.cur.id || ![0, 1, 2].includes(d.choice)) return;
     if (g.players.includes(me())) finish(g, me(), d.choice); // liczy się pierwsze kliknięcie
+  });
+
+  // Rozłączenie kończy grę, żeby nie kręciła się bez rywala i nie blokowała nowej.
+  socket.on("disconnect", () => {
+    const r = room();
+    if (!r || !games.has(r)) return;
+    stop(r);
+    socket.to(r).emit("quiz:closed");
   });
 
   socket.on("quiz:quit", () => {
