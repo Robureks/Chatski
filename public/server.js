@@ -438,7 +438,10 @@ const waitingUsers = new Map();
 // Powrót po nagłym rozłączeniu (zamknięta przeglądarka, utrata sieci).
 // clientId -> { room, partnerSocketId, profile, queue, queueBytes, timer }
 const pendingResume = new Map();
-const RESUME_GRACE_MS = 10 * 1000;
+const RESUME_GRACE_MS = 60 * 1000; // po zamknięciu karty lub aplikacji
+// Zerwane łącze bez zamknięcia strony (uśpiony telefon, brak sieci). Limit jest tylko
+// po to, żeby po zabitej aplikacji rozmówca nie został z martwym czatem na zawsze.
+const LOST_GRACE_MS = 30 * 60 * 1000;
 const RESUME_QUEUE_MAX = 50;
 const RESUME_QUEUE_BYTES = 8 * 1024 * 1024;
 
@@ -685,7 +688,7 @@ function beginResumeGrace(socket, reason) {
     timer: null
   };
 
-  entry.timer = setTimeout(() => expireResume(d.clientId, entry), RESUME_GRACE_MS);
+  entry.timer = setTimeout(() => expireResume(d.clientId, entry), d.closing ? RESUME_GRACE_MS : LOST_GRACE_MS);
   pendingResume.set(d.clientId, entry);
 
   partner.data.pendingPartnerKey = d.clientId;
@@ -1068,6 +1071,9 @@ io.on("connection", socket => {
   });
 
   // Klient pokazuje czat, którego serwer już nie zna (np. po restarcie): zamykamy go.
+  socket.on("page-closing", () => { socket.data.closing = true; });
+  socket.on("page-back", () => { socket.data.closing = false; });
+
   socket.on("chat-check", () => {
     if (socket.data.state === "idle") socket.emit("partner-left");
   });

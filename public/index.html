@@ -10128,6 +10128,9 @@ if(document.getElementById("startScreen") &&
       showRemoteAfk(false);
     });
 
+    // Tylko zamknięcie lub opuszczenie strony. Przełączenie karty tego nie wywołuje.
+    window.addEventListener("pagehide", function () { if (socket.connected) socket.emit("page-closing"); });
+    window.addEventListener("pageshow", function () { if (socket.connected) socket.emit("page-back"); });
     function checkChat() {
       var input = document.getElementById("msg");
       if (input && input.disabled === false) socket.emit("chat-check");
