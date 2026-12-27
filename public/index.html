@@ -10334,10 +10334,11 @@ if(document.getElementById("startScreen") &&
 <!-- CHATSKI: tryb jasny — czarne obramowania + poprawki graficzne -->
 
 <script src="/kolory-elementy.js"></script>
+<script src="/panel-admina.js"></script>
 <script id="chatski-color-editor">
 (function(){
   var API = (window.SERVER_URL || "").replace(/\/$/, "") + "/colors";
-  var colors = { dark:{}, light:{} }, open = false;
+  var colors = { dark:{}, light:{} }, open = false, showEditor = null;
   var BG = {
     "bg-page":["Tło strony","body"],
     "bg-msg-me":["Tło mojego dymka","#chatScreen .msg.me"],
@@ -10589,12 +10590,12 @@ if(document.getElementById("startScreen") &&
   }
 
   function editor(){
-    if(open) return;
+    if(open){ if(showEditor) showEditor(); return; }
     open = true;
     var backup = JSON.stringify(colors);
     var mode = document.body.classList.contains("light-mode") ? "light" : "dark";
     var box = document.createElement("div");
-    box.style.cssText = "position:fixed;top:0;bottom:0;right:0;width:min(360px,100%);z-index:2147483647;overflow:auto;box-sizing:border-box;padding:14px;background:#111827;font:14px system-ui,sans-serif;border-left:2px solid #6366f1";
+    box.style.cssText = "position:fixed;top:0;bottom:0;right:0;width:min(360px,100%);z-index:2147483647;overflow:auto;box-sizing:border-box;padding:14px;background:#111827;font:14px system-ui,sans-serif;border-left:2px solid #6366f1;background:radial-gradient(70% 35% at 0% 0%,rgba(99,102,241,.4),transparent 70%),radial-gradient(70% 35% at 100% 100%,rgba(236,72,153,.22),transparent 70%),linear-gradient(160deg,#0b1026,#070a18 55%,#120a24)";
     document.body.appendChild(box);
 
     function el(tag, text, parent){
@@ -10612,7 +10613,8 @@ if(document.getElementById("startScreen") &&
     }
     var tab = "start", undoPreview = function(){};
     if(window.innerWidth < 700) box.style.top = "45%";
-    function close(){ undoPreview(); box.remove(); open = false; apply(); }
+    function close(){ undoPreview(); box.remove(); open = false; showEditor = null; apply(); adminPanel(); }
+    showEditor = function(){ box.style.display = ""; draw(); };
 
     // Kolorowanie dowolnego elementu (kolory-elementy.js).
     function pick(){
@@ -10639,10 +10641,10 @@ if(document.getElementById("startScreen") &&
       box.textContent = "";
       undoPreview(); undoPreview = preview(tab);
       el("h3", "Edytor kolorów: tryb " + (mode === "light" ? "jasny" : "ciemny"));
+      button("← Panel admina", function(){ undoPreview(); undoPreview = function(){}; box.style.display = "none"; adminPanel(); });
+      el("div");
       var pb = button("🎯 Pokoloruj dowolny element", pick);
       pb.style.background = "#6366f1"; pb.style.fontWeight = "700";
-      var drb = button("🖌 Rysuj na ekranie rozmowy", function(){ if(window.ChatskiDraw) window.ChatskiDraw.admin(box); });
-      drb.style.background = "#7c3aed"; drb.style.fontWeight = "700";
       Object.keys(TABS).forEach(function(t){
         button((t === tab ? "● " : "") + TABS[t][0], function(){ tab = t; box.scrollTop = 0; draw(); });
       });
@@ -10689,7 +10691,7 @@ if(document.getElementById("startScreen") &&
     }
 
     function save(after){
-      var password = prompt("Hasło administratora:");
+      var password = (window.ChatskiPanel && window.ChatskiPanel.password()) || prompt("Hasło administratora:");
       if(!password) return;
       fetch(API, {
         method:"POST",
@@ -10711,10 +10713,15 @@ if(document.getElementById("startScreen") &&
     var now = Date.now();
     clicks = now - last < 1500 ? clicks + 1 : 1;
     last = now;
-    if(clicks >= 10){ clicks = 0; editor(); }
+    if(clicks >= 10){ clicks = 0; adminPanel(); }
   });
 
-  if(location.hash === "#kolory") editor();
+  // Wspólny panel: narzędzia admina i edytor grafiki (panel-admina.js).
+  function adminPanel(){
+    if(window.ChatskiPanel) window.ChatskiPanel.open({ editor: editor });
+    else editor();
+  }
+  if(location.hash === "#kolory") adminPanel();
   /* Ostatnie kolory z serwera są w pamięci telefonu, więc od pierwszej klatki nie ma „starego wyglądu”. */
   var hadCache = false;
   try{
@@ -11525,6 +11532,7 @@ function inChat(){
   return !!(cs&&cs.classList.contains('active')&&so&&so.connected);
 }
 function verifyAdmin(cb){
+  if(window.ChatskiPanel&&window.ChatskiPanel.password())verified=true; /* już zalogowany w panelu */
   if(verified){cb(true);return}
   var pw=prompt('Hasło administratora:');
   if(!pw){cb(false);return}
