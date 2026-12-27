@@ -15,12 +15,21 @@
     #ytBox .min{right:42px}
     #ytBox.mini{border:0;opacity:0;pointer-events:none;visibility:hidden}
     #ytBack{position:fixed;z-index:900;display:none;height:34px;border:2px solid #818cf8;border-radius:11px;background:#1a1c38;color:#fff;font:700 13px system-ui;cursor:pointer}
-    #ytAsk{position:fixed;inset:0;z-index:100001;display:none;align-items:center;justify-content:center;padding:16px;background:#000a}
-    #ytAsk div{width:100%;max-width:380px;padding:18px;border-radius:18px;background:#1a1c38;color:#fff;display:grid;gap:10px}
-    #ytAsk input,#ytAsk button{font:600 15px system-ui;padding:11px;border-radius:11px;border:1px solid #818cf8}
-    #ytAsk input{background:#fff;color:#111}
-    #ytAsk button{background:#6366f1;color:#fff;border:0;cursor:pointer}
-    #ytAsk button.x{background:#4b5068}` }));
+    #ytAsk{position:fixed;inset:0;z-index:100001;display:none;align-items:center;justify-content:center;padding:16px;background:#000b}
+    @layer chatskiMenu{
+    #ytAsk .card{--n:#8b9cf8;width:100%;max-width:380px;padding:20px;border-radius:20px;border:2px solid var(--n)!important;background:#17142b!important;color:#fff!important;box-shadow:0 0 10px var(--n),0 0 26px var(--n),inset 0 0 12px #8b9cf855!important;display:grid;gap:12px;font:500 14px system-ui,sans-serif}
+    #ytAsk b{display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px;color:inherit!important;-webkit-text-fill-color:currentColor!important}
+    #ytAsk input,#ytAsk button{font:700 15px system-ui,sans-serif!important;padding:12px!important;border-radius:12px!important;border:2px solid!important;width:100%;box-sizing:border-box}
+    #ytAsk input{border-color:#2dd4bf!important;background:#0f172a!important;color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:0 0 9px #2dd4bf99!important}
+    #ytAsk button{cursor:pointer}
+    #ytAsk button.ok{border-color:#a5b4fc!important;background:#4338ca!important;color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:0 0 12px #818cf8!important}
+    #ytAsk button.x{border-color:#6b7280!important;background:transparent!important;color:#cbd5e1!important;-webkit-text-fill-color:#cbd5e1!important}
+    #ytAsk small{text-align:center;color:inherit!important;-webkit-text-fill-color:currentColor!important}
+    body.light-mode #ytAsk .card{--n:#e0188c;background:#fff!important;color:#1f1630!important;box-shadow:0 0 10px var(--n),0 0 26px var(--n),inset 0 0 12px #e0188c44!important}
+    body.light-mode #ytAsk input{background:#fff!important;color:#111827!important;-webkit-text-fill-color:#111827!important}
+    body.light-mode #ytAsk button.ok{border-color:#ff5cb8!important;background:#c0127a!important;box-shadow:0 0 12px #e0188c!important}
+    body.light-mode #ytAsk button.x{color:#374151!important;-webkit-text-fill-color:#374151!important}
+    }` }));
 
   const btn = $("button", { id: "videoBtn", type: "button", title: "Wyślij film z YouTube",
     innerHTML: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" style="display:block;flex:none"><path d="M8.5 5 19.5 12 8.5 19Z"/></svg>' });
@@ -40,14 +49,19 @@
   imp(btn, { "grid-column": "3", "grid-row": "1", padding: "0", cursor: "pointer",
     display: "inline-flex", "align-items": "center", "justify-content": "center" });
   // Wygląd kopiowany z przycisku gier, żeby pasował w obu motywach.
+  // W jasnym motywie ikona ma kolor ramki.
+  const iconColor = s => document.body.classList.contains("light-mode") ? s.borderTopColor : s.color;
   const size = () => {
     const s = getComputedStyle(games);
     imp(btn, { width: s.width, height: s.height, "min-width": s.width, "border-radius": s.borderRadius,
       background: s.background, border: s.borderTopWidth + " solid " + s.borderTopColor, "box-shadow": s.boxShadow,
-      color: s.color, "-webkit-text-fill-color": s.color });
+      color: iconColor(s), "-webkit-text-fill-color": iconColor(s) });
+    // Stary arkusz wybiela ikony SVG, więc kolor ustawiamy też bezpośrednio na ikonie.
+    imp(btn.querySelector("svg"), { color: iconColor(s), fill: iconColor(s) });
+    imp(btn.querySelector("path"), { fill: iconColor(s), stroke: "none" });
   };
 
-  const ask = $("div", { id: "ytAsk", innerHTML: '<div><b>Wyślij film rozmówcy</b><input type="url" placeholder="Wklej link z YouTube"><small></small><button class="ok">Wyślij film</button><button class="x">Anuluj</button></div>' });
+  const ask = $("div", { id: "ytAsk", innerHTML: '<div class="card"><b><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9v6l5-3Z"/></svg>Wyślij film rozmówcy</b><input type="url" placeholder="Wklej link z YouTube"><small></small><button class="ok">Wyślij film</button><button class="x">Anuluj</button></div>' });
   document.body.appendChild(ask);
   const input = ask.querySelector("input"), info = ask.querySelector("small");
   const close = () => { ask.style.display = "none"; };
