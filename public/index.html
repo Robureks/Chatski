@@ -10333,6 +10333,7 @@ if(document.getElementById("startScreen") &&
 
 <!-- CHATSKI: tryb jasny — czarne obramowania + poprawki graficzne -->
 
+<script src="/kolory-elementy.js"></script>
 <script id="chatski-color-editor">
 (function(){
   var API = (window.SERVER_URL || "").replace(/\/$/, "") + "/colors";
@@ -10459,7 +10460,7 @@ if(document.getElementById("startScreen") &&
         else if(x.kind === "ni") single += sel + "{color:" + v + " !important;-webkit-text-fill-color:" + v + " !important;--ic:" + v + " !important}";
         else single += sel + "{--c:" + rgb + " !important}";
       });
-      return body + "{" + vars + "}" + rules + force(body, data[mode] || {}) + single;
+      return body + "{" + vars + "}" + rules + force(body, data[mode] || {}) + single + (window.ChatskiEl ? window.ChatskiEl.css(data[mode], body) : "");
     }).join("");
   }
   // Wymusza wybrane kolory także tam, gdzie inny styl w pliku je nadpisuje.
@@ -10549,7 +10550,11 @@ if(document.getElementById("startScreen") &&
     var screens = document.querySelectorAll(".screen");
     var active = document.querySelector(".screen.active");
     screens.forEach(function(s){ s.classList.toggle("active", s.id === TABS[tab][1]); });
-    undo.push(function(){ screens.forEach(function(s){ s.classList.toggle("active", s === active); }); });
+    undo.push(function(){
+      var now = document.querySelector(".screen.active");
+      if(now && now.id !== TABS[tab][1]) return;
+      screens.forEach(function(s){ s.classList.toggle("active", s === active); });
+    });
     if(tab === "chat"){
       var chat = document.getElementById("chat");
       [["me","To jest moja wiadomość"],["other","To wiadomość rozmówcy"]].forEach(function(m){
@@ -10605,99 +10610,41 @@ if(document.getElementById("startScreen") &&
       b.style.cssText += ";margin:4px 6px 4px 0;padding:8px 12px;border:1px solid #6366f1;border-radius:8px;background:#1f2937;cursor:pointer";
       b.onclick = fn; return b;
     }
-    var tab = "start", undoPreview = function(){}, focus = null;
+    var tab = "start", undoPreview = function(){};
     if(window.innerWidth < 700) box.style.top = "45%";
     function close(){ undoPreview(); box.remove(); open = false; apply(); }
 
-    // Szuka wpisów edytora pasujących do klikniętego elementu (najbliższy element + jego rodzice).
-    function match(target){
-      var all = [];
-      Object.keys(BG).forEach(function(k){ all.push({item:[k, null, BG[k][0]], sels:BG[k][1]}); });
-      Object.keys(ITEMS).forEach(function(t){ ITEMS[t].forEach(function(i){ all.push({item:[i[0], i[1], i[2]], sels:i[1]}); }); });
-      XL.forEach(function(i){ all.push({item:[i[0], i[1], i[2]], sels:i[1]}); });
-      var seen = {}, hits = [];
-      all.forEach(function(a, idx){
-        if(seen[a.item[0]]) return;
-        var best = null;
-        a.sels.split(",").forEach(function(sel){
-          var base = sel.trim().split("::")[0];
-          if(!base) return;
-          var m = null;
-          try{ m = target.closest(base); }catch(err){}
-          if(!m) return;
-          var d = 0, n = target;
-          while(n && n !== m){ n = n.parentElement; d++; }
-          if(!best || d < best.d) best = {d:d, el:m};
-        });
-        if(best){ seen[a.item[0]] = 1; hits.push({item:a.item, d:best.d, el:best.el, idx:idx}); }
-      });
-      hits.sort(function(a, b){ return a.d - b.d || a.idx - b.idx; });
-      var els = [], items = [];
-      hits.forEach(function(h){
-        if(els.indexOf(h.el) < 0) els.push(h.el);
-        if(els.indexOf(h.el) < 3) items.push(h.item);
-      });
-      return {name: items.length ? items[0][2].replace(/^(Tło|Ramka i poświata|Ikona i napis): /, "") : "", items: items};
-    }
-
-    // Tryb wskazywania: panel znika, klik w dowolny obszar otwiera tylko jego kolory.
+    // Kolorowanie dowolnego elementu (kolory-elementy.js).
     function pick(){
-      var bar = document.createElement("div");
-      bar.style.cssText = "position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#6366f1;color:#fff;padding:10px 14px;border-radius:12px;font:14px system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.45);display:flex;gap:10px;align-items:center;max-width:calc(100% - 16px)";
-      var msg = document.createElement("span");
-      msg.textContent = "Kliknij element, którego kolor chcesz zmienić";
-      var cancel = document.createElement("button");
-      cancel.type = "button"; cancel.textContent = "Anuluj";
-      cancel.style.cssText = "flex:none;padding:6px 10px;border:1px solid #fff;border-radius:8px;background:transparent;color:#fff;font:inherit;cursor:pointer";
-      bar.appendChild(msg); bar.appendChild(cancel);
-      var hl = document.createElement("div");
-      hl.style.cssText = "position:fixed;pointer-events:none;z-index:2147483646;border:2px dashed #fbbf24;border-radius:6px;box-shadow:0 0 0 9999px rgba(0,0,0,.12);display:none";
-      document.body.appendChild(hl); document.body.appendChild(bar);
+      if(!window.ChatskiEl) return alert("Nie wczytał się plik kolory-elementy.js. Odśwież stronę.");
       box.style.display = "none";
-      var swallow = ["pointerdown","pointerup","mousedown","mouseup","touchstart","touchend","dblclick","contextmenu"];
-      function onSwallow(e){ if(!bar.contains(e.target)) e.stopPropagation(); }
-      function onMove(e){
-        if(bar.contains(e.target)){ hl.style.display = "none"; return; }
-        var r = e.target.getBoundingClientRect();
-        hl.style.cssText += ";display:block;left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px";
-      }
-      function stop(){
-        swallow.forEach(function(n){ window.removeEventListener(n, onSwallow, true); });
-        window.removeEventListener("click", onClick, true);
-        window.removeEventListener("pointermove", onMove, true);
-        bar.remove(); hl.remove(); box.style.display = "";
-      }
-      function onClick(e){
-        if(bar.contains(e.target)) return;
-        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-        var found = match(e.target);
-        if(!found.items.length){ msg.textContent = "Tu nie ma nic do edycji. Kliknij inne miejsce."; return; }
-        stop(); focus = found; box.scrollTop = 0; draw();
-      }
-      cancel.onclick = function(){ stop(); };
-      swallow.forEach(function(n){ window.addEventListener(n, onSwallow, true); });
-      window.addEventListener("click", onClick, true);
-      window.addEventListener("pointermove", onMove, true);
+      window.ChatskiEl.open({
+        colors: function(){ return colors; },
+        mode: function(){ return document.body.classList.contains("light-mode") ? "light" : "dark"; },
+        apply: apply,
+        save: save,
+        done: function(){
+          mode = document.body.classList.contains("light-mode") ? "light" : "dark";
+          var now = document.querySelector(".screen.active");
+          Object.keys(TABS).forEach(function(t){ if(now && TABS[t][1] === now.id) tab = t; });
+          box.style.display = "";
+          draw();
+        }
+      });
     }
 
     function draw(){
       var scroll = box.scrollTop;
-      if(window.innerWidth < 700) box.style.top = focus ? "62%" : "45%";
+      if(window.innerWidth < 700) box.style.top = "45%";
       box.textContent = "";
       undoPreview(); undoPreview = preview(tab);
       el("h3", "Edytor kolorów: tryb " + (mode === "light" ? "jasny" : "ciemny"));
-      var pb = button("🎯 Kliknij element na ekranie", pick);
+      var pb = button("🎯 Pokoloruj dowolny element", pick);
       pb.style.background = "#6366f1"; pb.style.fontWeight = "700";
       var drb = button("🖌 Rysuj na ekranie rozmowy", function(){ if(window.ChatskiDraw) window.ChatskiDraw.admin(box); });
       drb.style.background = "#7c3aed"; drb.style.fontWeight = "700";
-      if(focus){
-        var inf = el("div", "Wybrany obszar: " + focus.name);
-        inf.style.cssText += ";margin:6px 0;color:#fbbf24 !important";
-        button("Pokaż całą listę", function(){ focus = null; box.scrollTop = 0; draw(); });
-        button("Wybierz inny", pick);
-      }
       Object.keys(TABS).forEach(function(t){
-        button((t === tab ? "● " : "") + TABS[t][0], function(){ tab = t; focus = null; box.scrollTop = 0; draw(); });
+        button((t === tab ? "● " : "") + TABS[t][0], function(){ tab = t; box.scrollTop = 0; draw(); });
       });
       el("div");
       button("Przełącz tryb", function(){
@@ -10707,8 +10654,27 @@ if(document.getElementById("startScreen") &&
       button("Zapisz dla wszystkich", save);
       button("Anuluj", function(){ colors = JSON.parse(backup); close(); });
       button("Przywróć domyślne", function(){ colors[mode] = {}; apply(); draw(); });
-      (focus ? focus.items : Object.keys(BG).filter(function(k){ return BGTAB[k] === tab; }).map(function(k){ return [k, null, BG[k][0]]; })
-      .concat(ITEMS[tab]).concat(XL.filter(function(i){ return i[3] === tab; }))).forEach(function(item){
+      // Kolory pojedynczych elementów: mają pierwszeństwo przed listą poniżej, więc tu można je usuwać.
+      var own = Object.keys(colors[mode]).filter(function(k){ return k.indexOf("el|") === 0; });
+      if(own.length){
+        var head = el("div", "Pokolorowane elementy (" + own.length + "):");
+        head.style.cssText += ";margin:8px 0 2px;color:#fbbf24 !important";
+        var names = {};
+        (window.ChatskiEl ? window.ChatskiEl.PROPS : []).forEach(function(p){ names[p[0]] = p[1]; });
+        own.forEach(function(k){
+          var p = k.split("|"), line = el("div");
+          line.style.cssText += ";display:flex;align-items:center;gap:8px";
+          var dot = el("span", "", line);
+          dot.style.cssText = "width:16px;height:16px;flex:none;border:1px solid #fff;border-radius:4px;background:" + colors[mode][k];
+          var t = el("span", (names[p[1]] || p[1]) + ": " + p[2], line);
+          t.style.cssText += ";flex:1;overflow-wrap:anywhere;font-size:12px";
+          var x = button("✕", function(){ delete colors[mode][k]; apply(); draw(); });
+          x.title = "Usuń ten kolor";
+          line.appendChild(x);
+        });
+      }
+      Object.keys(BG).filter(function(k){ return BGTAB[k] === tab; }).map(function(k){ return [k, null, BG[k][0]]; })
+      .concat(ITEMS[tab]).concat(XL.filter(function(i){ return i[3] === tab; })).forEach(function(item){
         var k = item[0];
         var row = el("label");
         row.style.cssText += ";display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #374151";
@@ -10722,7 +10688,7 @@ if(document.getElementById("startScreen") &&
       box.scrollTop = scroll;
     }
 
-    function save(){
+    function save(after){
       var password = prompt("Hasło administratora:");
       if(!password) return;
       fetch(API, {
@@ -10733,6 +10699,7 @@ if(document.getElementById("startScreen") &&
         if(r.status === 401) return alert("Złe hasło.");
         if(!r.ok) return alert("Błąd zapisu: " + r.status);
         alert("Zapisano dla wszystkich.");
+        if(typeof after === "function") after();
         close();
       }).catch(function(){ alert("Brak połączenia z serwerem."); });
     }
